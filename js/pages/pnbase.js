@@ -155,6 +155,26 @@ async function findBy(pattern) {
   return [...map.values()].map((r) => ({ ...r, rowNumber: r.id }));
 }
 
+// Один и тот же PN пишут по-разному: N110109-000270-001 (с дефисами) и SPN110109000270001 (со сканера, без дефисов).
+// Ищем по всем вариантам сразу, в какой бы форме номер ни ввели и ни хранился в базе.
+function pnVariants(q) {
+  const out = [q];
+  const m = /^(?:SPN|N)(\d{6})(\d{6})(\d{3})$/.exec(String(q).toUpperCase().replace(/[\s-]/g, ''));
+  if (m) {
+    const [, a, b, c] = m;
+    out.push(`N${a}-${b}-${c}`, `SPN${a}${b}${c}`, `N${a}${b}${c}`, `SPN${a}-${b}-${c}`);
+  }
+  return [...new Set(out)];
+}
+
+// Строки по нескольким шаблонам сразу (без повторов)
+async function findByAny(patterns) {
+  const lists = await Promise.all(patterns.map(findBy));
+  const map = new Map();
+  lists.flat().forEach((r) => map.set(r.id, r));
+  return [...map.values()];
+}
+
 // ===== друк етикетки 130x90 мм =====
 function printLabels(data, pn, location) {
   let d = data;
@@ -231,9 +251,9 @@ async function search() {
   $('pb_edit').style.display = 'none'; $('pb_dedupeBtn').style.display = 'none';
   try {
     // сначала точное совпадение, если ничего нет, то поиск по части текста
-    const pat = likeEsc(q);
-    let found = await findBy(pat);
-    if (!found.length) found = await findBy('%' + pat + '%');
+    const pats = pnVariants(q).map(likeEsc);
+    let found = await findByAny(pats);
+    if (!found.length) found = await findByAny(pats.map((p) => '%' + p + '%'));
     // сначала самые свежие по дате
     found.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')) || b.id - a.id);
     results = found;
