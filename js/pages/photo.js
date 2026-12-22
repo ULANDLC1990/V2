@@ -603,7 +603,7 @@ async function refreshList() {
   const downloaded = {};
   if (items.length) {
     try {
-      const { data: dd } = await photoClient().from('photo_downloads')
+      const { data: dd } = await sb().from('photo_downloads')
         .select('file_name, downloaded_at')
         .in('file_name', listed);
       (dd || []).forEach(r => { downloaded[r.file_name] = r.downloaded_at; });
@@ -653,7 +653,7 @@ async function downloadFile(name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   msg(t('downloaded', { f: fileName }));
-  try { await photoClient().rpc('mark_photo_downloaded', { p_name: name }); } catch (e) {}
+  try { await sb().rpc('mark_photo_downloaded', { p_name: name }); } catch (e) {}
   refreshList();
 }
 
