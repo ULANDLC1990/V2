@@ -545,9 +545,10 @@ function photosClient() {
 // Файлы в бакете: ФАМИЛИЯ__серийный.jpg (первое фото, до ремонта) и ФАМИЛИЯ__серийный__2.jpg (второе, после ремонта).
 // Двойной клик скачивает все фото этого номера: серийный_1.jpg, серийный_2.jpg
 function photoIndex(name, sn) {
-  const m = /^[A-Za-z]+__(.+?)(?:__(\d+))?\.jpg$/.exec(name);
+  // Support RLS-compatible -P2 suffixes and older __2 object names.
+  const m = /^[A-Z]+__([A-Za-z0-9_-]+?)(?:__(\d+)|-P(\d+))?\.jpg$/i.exec(name);
   if (!m || m[1].toLowerCase() !== sn.toLowerCase()) return 0;
-  return m[2] ? +m[2] : 1;
+  return m[2] ? +m[2] : (m[3] ? +m[3] : 1);
 }
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
