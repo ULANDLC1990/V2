@@ -7,6 +7,7 @@
    Для удаления в Supabase нужна политика на storage.objects (см. инструкцию).
    Тексты вкладки: uk / pl / en (словарь DICT). Камера запускается в show() и гасится в hide(). */
 import { sb } from '../core/supabase.js';
+import { createIsolatedClient } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
 import { esc } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
@@ -213,6 +214,7 @@ const MARKUP = `
 const $ = (id) => document.getElementById(id);
 let inited = false;
 let stream = null;
+let client = null;
 let userCam = false;     // камеру выбрали вручную: автовыбор её не меняет
 let autoCamTried = false; // автовыбор камеры за это открытие вкладки уже выполнен
 let sheetCache = { at: 0, idx: null }; // серийный номер -> фамилия из таблицы
@@ -229,7 +231,20 @@ function msg(text) {
   if (text) msgTimer = setTimeout(() => { $('ph-msg').textContent = ''; }, 8000);
 }
 
-// Photo uses the shared authenticated Supabase client from core/supabase.js.
+// Storage keeps its existing anon-only RLS policies; Repair Log uses the authenticated shared client.
+function photoClient() {
+  if (!client) {
+    client = createIsolatedClient({
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+        storageKey: 'sb-photo-tab'
+      }
+    });
+  }
+  return client;
+}
 /* ---------- Серийный номер из Repair Log ---------- */
 
 // Самая свежая запись Repair Log. Неотправленные записи этого устройства новее базы
@@ -524,7 +539,7 @@ async function takeShot() {
   msg(t('saving', { f: shownName }));
 
   try {
-    const { error } = await sb().storage.from(BUCKET).upload(objectName, blob, {
+    const { error } = await photoClient().storage.from(BUCKET).upload(objectName, blob, {
       upsert: true,
       contentType: 'image/jpeg',
       cacheControl: '0'
@@ -563,7 +578,7 @@ async function nextIndex(serial) {
   let names = listed;
   try {
     // Весь список (как в refreshList): поиск по части имени в хранилище работает только с начала имени, а оно начинается с фамилии
-    const { data, error } = await sb().storage.from(BUCKET).list('', { limit: 1000 });
+    const { data, error } = await photoClient().storage.from(BUCKET).list('', { limit: 1000 });
     if (!error && data) names = data.map(f => f.name);
   } catch (e) {}
   const mine = names.map(parseName).filter(p => p && p.serial === serial).map(p => p.idx);
@@ -571,7 +586,7 @@ async function nextIndex(serial) {
 }
 
 async function refreshList() {
-  const { data, error } = await sb().storage.from(BUCKET).list('', {
+  const { data, error } = await photoClient().storage.from(BUCKET).list('', {
     limit: 1000,
     sortBy: { column: 'updated_at', order: 'desc' }
   });
@@ -588,7 +603,7 @@ async function refreshList() {
   const downloaded = {};
   if (items.length) {
     try {
-      const { data: dd } = await sb().from('photo_downloads')
+      const { data: dd } = await photoClient().from('photo_downloads')
         .select('file_name, downloaded_at')
         .in('file_name', listed);
       (dd || []).forEach(r => { downloaded[r.file_name] = r.downloaded_at; });
@@ -627,7 +642,7 @@ async function downloadFile(name) {
   const fileName = fileLabel(p.serial, p.idx);
   msg(t('loading', { f: fileName }));
 
-  const { data, error } = await sb().storage.from(BUCKET).download(name);
+  const { data, error } = await photoClient().storage.from(BUCKET).download(name);
   if (error || !data) { msg(t('notFound', { f: fileName })); refreshList(); return; }
   const url = URL.createObjectURL(data);
   const a = document.createElement('a');
@@ -638,13 +653,13 @@ async function downloadFile(name) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   msg(t('downloaded', { f: fileName }));
-  try { await sb().rpc('mark_photo_downloaded', { p_name: name }); } catch (e) {}
+  try { await photoClient().rpc('mark_photo_downloaded', { p_name: name }); } catch (e) {}
   refreshList();
 }
 
 // Удаляет файлы из хранилища. Если ни один файл не удалён, значит, нет политики на удаление
 async function removeFiles(names) {
-  const { data, error } = await sb().storage.from(BUCKET).remove(names);
+  const { data, error } = await photoClient().storage.from(BUCKET).remove(names);
   if (error) throw error;
   if (!data || !data.length) throw new Error(t('noPolicy'));
   return data.length;
