@@ -181,7 +181,7 @@ async function deleteAccess(email) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail) return;
   if (!window.confirm(
-    'Удалить аккаунт ' + normalizedEmail + '?\\n\\n' +
+    'Удалить аккаунт ' + normalizedEmail + '?\n\n' +
     'Пользователь потеряет доступ. Его аккаунт и заявка будут удалены безвозвратно.'
   )) return;
 
