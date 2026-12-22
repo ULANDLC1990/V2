@@ -565,12 +565,14 @@ async function takeShot() {
 
 // ФАМИЛИЯ__серийный.jpg (первое фото) и ФАМИЛИЯ__серийный__2.jpg (второе) -> { worker, serial, idx }
 function parseName(name) {
-  const m = /^([A-Z]+)__([A-Za-z0-9_-]+?)(?:__(\d+))?\.jpg$/.exec(name);
+  // New -P2 suffix stays in the serial portion allowed by the existing Storage RLS rule.
+  // Keep reading legacy __2 names already stored before that rule was tightened.
+  const m = /^([A-Z]+)__([A-Za-z0-9_-]+?)(?:__(\d+)|-P(\d+))?\.jpg$/.exec(name);
   if (!m) return null;
-  return { worker: labelForKey(m[1]), serial: m[2], idx: m[3] ? +m[3] : 1 };
+  return { worker: labelForKey(m[1]), serial: m[2], idx: m[3] ? +m[3] : (m[4] ? +m[4] : 1) };
 }
 // Имя объекта в хранилище и имя файла для человека
-const buildName = (key, serial, idx) => `${key}__${serial}${idx > 1 ? '__' + idx : ''}.jpg`;
+const buildName = (key, serial, idx) => `${key}__${serial}${idx > 1 ? '-P' + idx : ''}.jpg`;
 const fileLabel = (serial, idx) => `${serial}_${idx}.jpg`;
 
 // Номер следующего фото для серийного номера (смотрим свежий список в хранилище)
