@@ -82,8 +82,6 @@ const SECTION = `
     <div id="pb_addStatus" class="pb-status"></div>
   </div>
 
-    <aside class="pb-location-card" aria-label="Standard locations"><div class="pb-location-column" id="pbLocationRight" aria-live="polite"></div></aside>
-
   <div class="manual-input-card">
     <div class="manual-input-title" data-i18n="searchTitle">Search & Edit</div>
     <div class="pb-row" style="margin-bottom: 6px;">
@@ -104,6 +102,8 @@ const SECTION = `
     <button class="btn pb-red" id="pb_dedupeBtn" style="display: none; margin-bottom: 10px;" data-act="dedupe" data-i18n="btnDedupe">Remove duplicates</button>
     <div style="overflow-x: auto;"><div id="pb_results"></div></div>
     </div>
+    </div>
+    <aside class="pb-location-card" aria-label="Standard locations"><div class="pb-location-column" id="pbLocationRight" aria-live="polite"></div></aside>
   </div>
 </div>`;
 
