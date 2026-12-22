@@ -17,7 +17,8 @@ const CSS = `
 #pnbaseSection .pb-location-column { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px; min-width:0; }
 #pnbaseSection .pb-work-column { display:flex; flex-direction:column; gap:12px; min-width:0; }
 #pnbaseSection .pb-location-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; min-height:46px; background:#0e1520; border:1px solid #202b39; border-radius:9px; }
-#pnbaseSection .pb-location-row:hover { border-color:#4f46e5; background:#151e2b; }
+#pnbaseSection .pb-location-row { cursor:pointer; }
+#pnbaseSection .pb-location-row:hover, #pnbaseSection .pb-location-row:focus-visible { border-color:#4f46e5; background:#151e2b; outline:none; }
 #pnbaseSection .pb-location-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; color:#f1f5f9; }
 #pnbaseSection .pb-location-count { color:#cbd5e1; font-size:11px; }
 #pnbaseSection .pb-location-bars { display:flex; align-items:end; gap:3px; height:18px; flex:none; }
@@ -132,6 +133,24 @@ const fmtDate = (v) => { if (!v) return ''; const s = String(v), m = s.match(/^(
 const fail = (e) => showToast(T().err + ': ' + (e && e.message ? e.message : e));
 const chunks = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
 
+const localToday = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+const setDefaultDates = () => {
+  const today = localToday();
+  const addDate = $('pb_addData'), editDate = $('pb_editData');
+  if (addDate && !addDate.value) addDate.value = today;
+  if (editDate && !editDate.value) editDate.value = today;
+};
+const selectLocation = (row) => {
+  if (!row) return;
+  const location = row.dataset.location;
+  if (!location) return;
+  $('pb_addLocation').value = location;
+  $('pb_editLocation').value = location;
+};
+
 async function refreshLocationStats() {
   const host = $('pbLocationLeft');
   const rightHost = $('pbLocationRight');
@@ -175,7 +194,7 @@ async function refreshLocationStats() {
       const bars = Array.from({length:5}, (_,i) => '<i class="' + (i < active ? 'on' : '') + '"></i>').join('');
       const details = item.pns.length ? item.pns.join('\n') : '—';
       const tooltip = item.name + ' · ' + item.count + ' ' + T().locParts + '\n' + details;
-      return '<div class="pb-location-row" title="' + esc(tooltip) + '" aria-label="' + esc(tooltip) + '"><span class="pb-location-name">' + esc(item.name) + '</span><span class="pb-location-bars" aria-hidden="true">' + bars + '</span></div>';
+      return '<div class="pb-location-row" data-location="' + esc(item.name) + '" role="button" tabindex="0" title="' + esc(tooltip) + '" aria-label="' + esc(tooltip) + '"><span class="pb-location-name">' + esc(item.name) + '</span><span class="pb-location-bars" aria-hidden="true">' + bars + '</span></div>';
     }).join('');
     host.innerHTML = renderRows([...decimalLocations, ...otherLocations]) || '<div class="pb-location-row">' + esc(T().locEmpty) + '</div>';
     rightHost.innerHTML = renderRows(mainLocations) || '<div class="pb-location-row">' + esc(T().locEmpty) + '</div>';
@@ -343,6 +362,7 @@ async function search() {
   }
   $('pb_searchStatus').textContent = '';
   if (results.length) {
+    setDefaultDates();
     renderTable(results);
     $('pb_edit').style.display = 'block'; $('pb_dedupeBtn').style.display = 'inline-flex';
   } else $('pb_results').innerHTML = `<p class="pb-hint">${T().notFound}</p>`;
@@ -389,7 +409,7 @@ async function update() {
 
   const f = results[0];
   printLabels(nd || f.data || '', f.pn || '', nl || f.location || '');
-  $('pb_editData').value = ''; $('pb_editLocation').value = ''; $('pb_editInfo').value = '';
+  $('pb_editData').value = localToday(); $('pb_editLocation').value = ''; $('pb_editInfo').value = '';
   setTimeout(search, 700);
   void refreshLocationStats();
   showToast(T().msgUpdated(done));
@@ -461,11 +481,22 @@ export function init() {
 
   const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
   page.innerHTML = SECTION;
+  setDefaultDates();
 
   // Кнопки через делегирование (раньше inline onclick)
   page.addEventListener('click', (e) => {
+    const locationRow = e.target.closest('.pb-location-row[data-location]');
+    if (locationRow) { selectLocation(locationRow); return; }
     const b = e.target.closest('[data-act]');
     if (b && ACTIONS[b.dataset.act]) ACTIONS[b.dataset.act]();
+  });
+
+  page.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const locationRow = e.target.closest('.pb-location-row[data-location]');
+    if (!locationRow) return;
+    e.preventDefault();
+    selectLocation(locationRow);
   });
 
   // ===== вставка таблиці з QSP у Panel_pn: лишається тільки колонка Customer Model =====
