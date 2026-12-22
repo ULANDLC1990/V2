@@ -10,6 +10,38 @@ const loginModeButton = document.getElementById('authLoginMode');
 const signupModeButton = document.getElementById('authSignupMode');
 const nameInput = document.getElementById('authName');
 const nameLabel = document.getElementById('authNameLabel');
+const emailInput = document.getElementById('authEmail');
+const resendButton = document.createElement('button');
+resendButton.type = 'button';
+resendButton.textContent = 'Отправить письмо подтверждения повторно';
+resendButton.hidden = true;
+message.insertAdjacentElement('afterend', resendButton);
+resendButton.addEventListener('click', async () => {
+  const email = emailInput.value.trim().toLowerCase();
+  if (!email) {
+    message.textContent = 'Введите email, чтобы отправить письмо подтверждения.';
+    emailInput.focus();
+    return;
+  }
+  resendButton.disabled = true;
+  message.textContent = 'Отправляем письмо подтверждения...';
+  message.style.color = '#cbd5e1';
+  try {
+    const { error } = await client.auth.resend({
+      type: 'signup',
+      email,
+      options: { emailRedirectTo: window.location.origin + window.location.pathname }
+    });
+    if (error) throw error;
+    message.textContent = 'Письмо отправлено. Проверьте входящие и папку «Спам». После подтверждения войдите снова.';
+    message.style.color = '#86efac';
+  } catch (error) {
+    message.textContent = 'Не удалось отправить письмо. Подождите немного и попробуйте снова.';
+    message.style.color = '#fca5a5';
+  } finally {
+    resendButton.disabled = false;
+  }
+});
 
 const authStyle = document.createElement('style');
 authStyle.textContent = `
@@ -57,6 +89,8 @@ function setMode(nextMode) {
   loginModeButton.classList.toggle('selected', !signup);
   signupModeButton.classList.toggle('selected', signup);
   message.textContent = '';
+  message.style.color = '';
+  resendButton.hidden = true;
 }
 
 loginModeButton.addEventListener('click', () => setMode('login'));
@@ -233,6 +267,8 @@ form.addEventListener('submit', async (event) => {
   gateMessage = '';
   message.textContent = '';
   submit.disabled = true;
+  resendButton.hidden = true;
+  message.style.color = '';
 
   const email = document.getElementById('authEmail').value.trim().toLowerCase();
   const password = document.getElementById('authPassword').value;
@@ -253,7 +289,9 @@ form.addEventListener('submit', async (event) => {
       if (data.session) {
         await showSession(data.session);
       } else {
-        message.textContent = 'Аккаунт создан. Подтвердите email, затем войдите. Доступ откроется после одобрения.';
+        message.textContent = 'Аккаунт создан. Подтвердите email по ссылке из письма, затем войдите. Доступ откроется после одобрения.';
+        message.style.color = '#86efac';
+        resendButton.hidden = false;
       }
       return;
     }
@@ -261,7 +299,13 @@ form.addEventListener('submit', async (event) => {
     const { data, error } = await client.auth.signInWithPassword({ email, password });
     document.getElementById('authPassword').value = '';
     if (error) {
-      message.textContent = 'Не удалось войти. Проверьте email и пароль.';
+      const unconfirmed = error.code === 'email_not_confirmed' || /email not confirmed/i.test(error.message || '');
+      if (unconfirmed) {
+        message.textContent = 'Сначала подтвердите email по ссылке из письма. Если письма нет, отправьте его повторно.';
+        resendButton.hidden = false;
+      } else {
+        message.textContent = 'Не удалось войти. Проверьте email и пароль.';
+      }
       return;
     }
     await showSession(data.session);
