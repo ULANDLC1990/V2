@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Поиск деталей · LCDR HUB</title>
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; padding: 24px; color: #e5edf8; font: 15px Arial, sans-serif;
+      background: linear-gradient(#07111dcc,#07111dcc), url("Background.jpg") center/cover fixed; }
+    .shell { width: min(100%, 900px); margin: 0 auto; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    h1 { margin:0; font-size:clamp(22px,4vw,32px); }
+    .muted { color:#aab7c8; }
+    .card { padding:22px; border:1px solid #334155; border-radius:14px; background:#0b111bf2; box-shadow:0 12px 36px #0005; }
+    .auth-card { width:min(100%,420px); margin:10vh auto 0; }
+    .auth-card h1 { margin-bottom:18px; }
+    label { display:block; margin:12px 0 6px; color:#cbd5e1; font-size:13px; }
+    input { width:100%; min-height:44px; padding:10px 12px; color:#f8fafc; background:#111827; border:1px solid #475569; border-radius:9px; font:inherit; }
+    input:focus { outline:2px solid #6366f1; outline-offset:1px; }
+    button { min-height:44px; padding:0 18px; border:0; border-radius:9px; color:white; background:#6045e8; font:inherit; font-weight:700; cursor:pointer; }
+    button:hover { background:#765af6; }
+    button:disabled { opacity:.65; cursor:wait; }
+    .auth-card button { width:100%; margin-top:16px; }
+    .search-row { display:flex; gap:10px; }
+    .search-row input { flex:1; min-width:0; }
+    #searchMessage, #gateMessage { min-height:20px; margin:12px 0 0; color:#cbd5e1; }
+    #results { display:grid; gap:12px; margin-top:16px; }
+    .result-card { padding:18px; border:1px solid #263548; border-radius:12px; background:#101927; }
+    .result-card h2 { margin:0 0 12px; color:#f8fafc; font-size:18px; overflow-wrap:anywhere; }
+    dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0; }
+    dl div { min-width:0; padding:10px; border-radius:8px; background:#0b1220; }
+    dt { margin-bottom:5px; color:#91a4bc; font-size:12px; }
+    dd { margin:0; color:#f1f5f9; overflow-wrap:anywhere; }
+    #signedInAs { margin-left:auto; }
+    @media(max-width:560px) {
+      body { padding:14px; }
+      .card { padding:16px; }
+      header { flex-wrap:wrap; }
+      #signedInAs { order:3; width:100%; margin:0; }
+      .search-row { flex-direction:column; }
+      .search-row button { width:100%; }
+      dl { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section id="gate" class="card auth-card">
+      <h1>Поиск деталей</h1>
+      <p class="muted">Войдите под своей одобренной учётной записью LCDR HUB.</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Пароль</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button type="submit">Войти</button>
+      </form>
+      <p id="gateMessage" role="status"></p>
+    </section>
+
+    <section id="app" hidden>
+      <header>
+        <h1>Поиск деталей</h1>
+        <span id="signedInAs" class="muted"></span>
+        <button id="logout" type="button">Выйти</button>
+      </header>
+      <section class="card">
+        <form id="searchForm">
+          <label for="panelPn">Panel_pn</label>
+          <div class="search-row">
+            <input id="panelPn" type="search" autocomplete="off" placeholder="Введите или отсканируйте Panel_pn" required>
+            <button type="submit">Найти</button>
+          </div>
+        </form>
+        <p id="searchMessage" role="status"></p>
+        <div id="results"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="js/worker-search.js"></script>
+</body>
+</html>
