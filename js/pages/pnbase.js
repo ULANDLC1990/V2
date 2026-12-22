@@ -10,7 +10,7 @@ import { printInFrame, pageCss } from '../core/print.js';
 import { pick, onLangChange } from '../i18n.js';
 
 const CSS = `
-#pnbaseSection .pb-location-card { background:#0b111b; border:1px solid #263241; border-radius:12px; padding:16px; margin:0 0 12px; color:#d5dde7; width:100%; max-width:500px; box-sizing:border-box; }
+#pnbaseSection .pb-location-card { background:#0b111b; border:1px solid #263241; border-radius:12px; padding:16px; margin:0 0 12px; color:#d5dde7; width:100%; max-width:none; box-sizing:border-box; }
 #pnbaseSection .pb-location-title { margin:0 0 4px; font-size:16px; }
 #pnbaseSection .pb-location-note { color:#8290a1; font-size:12px; margin:0 0 12px; }
 #pnbaseSection .pb-location-list { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
