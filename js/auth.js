@@ -11,6 +11,30 @@ const signupModeButton = document.getElementById('authSignupMode');
 const nameInput = document.getElementById('authName');
 const nameLabel = document.getElementById('authNameLabel');
 
+const authStyle = document.createElement('style');
+authStyle.textContent = `
+  .auth-gate { min-height:100vh; display:grid; place-items:center; box-sizing:border-box; padding:24px;
+    background:#0f172a; color:#f8fafc; font-family:Arial,sans-serif; }
+  .auth-card { display:flex; flex-direction:column; gap:12px; box-sizing:border-box; width:min(100%,360px);
+    padding:28px; border:1px solid #334155; border-radius:14px; background:#1e293b; box-shadow:0 20px 50px #0005; }
+  .auth-card h1 { margin:0 0 8px; font-size:1.5rem; }
+  .auth-card label { font-size:.9rem; }
+  .auth-card input { padding:12px; border:1px solid #475569; border-radius:8px; background:#0f172a; color:#fff; font:inherit; }
+  .auth-card button { margin-top:8px; padding:12px; border:0; border-radius:8px; background:#4f46e5; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+  .auth-card .auth-modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .auth-card .auth-modes button { margin:0; background:#334155; }
+  .auth-card .auth-modes button.selected { background:#4f46e5; }
+  .auth-card button:disabled { opacity:.65; cursor:wait; }
+  .auth-card p { min-height:1.25em; margin:4px 0 0; color:#fca5a5; font-size:.9rem; }
+  #authLogout,#authAdmin { margin-left:8px; white-space:nowrap; }
+  .auth-admin-overlay { position:fixed; inset:0; z-index:100000; display:grid; place-items:center; padding:20px; background:#0009; }
+  .auth-admin-box { width:min(100%,720px); max-height:85vh; overflow:auto; padding:20px; border-radius:12px; background:#172033; color:#fff; box-shadow:0 20px 60px #0008; }
+  .auth-admin-box table { width:100%; border-collapse:collapse; }
+  .auth-admin-box td,.auth-admin-box th { padding:8px; border-bottom:1px solid #ffffff25; text-align:left; }
+  .auth-admin-head { display:flex; align-items:center; justify-content:space-between; }
+`;
+document.head.appendChild(authStyle);
+
 let mode = 'login';
 let appStarted = false;
 let transition = Promise.resolve();
