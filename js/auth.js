@@ -63,6 +63,8 @@ authStyle.textContent = `
   .auth-admin-box { width:min(100%,720px); max-height:85vh; overflow:auto; padding:20px; border-radius:12px; background:#172033; color:#fff; box-shadow:0 20px 60px #0008; }
   .auth-admin-box table { width:100%; border-collapse:collapse; }
   .auth-admin-box td,.auth-admin-box th { padding:8px; border-bottom:1px solid #ffffff25; text-align:left; }
+  .auth-admin-box td:last-child { white-space:nowrap; }
+  .auth-delete-access { margin-left:6px; color:#991b1b; }
   .auth-admin-head { display:flex; align-items:center; justify-content:space-between; }
 `;
 document.head.appendChild(authStyle);
@@ -126,6 +128,8 @@ async function refreshAdminRequests() {
 
   const host = adminDialog.querySelector('[data-requests]');
   host.replaceChildren();
+  const { data: currentData } = await client.auth.getUser();
+  const currentEmail = String(currentData?.user?.email || '').trim().toLowerCase();
   if (!data?.length) {
     host.textContent = 'Заявок пока нет.';
     return;
@@ -157,13 +161,44 @@ async function refreshAdminRequests() {
     reject.textContent = 'Отклонить';
     reject.disabled = !row.enabled && row.status === 'rejected';
     reject.addEventListener('click', () => updateAccess(row.email, false));
-    actions.append(approve, reject);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Удалить';
+    remove.className = 'auth-delete-access';
+    remove.disabled = String(row.email || '').trim().toLowerCase() === currentEmail;
+    remove.title = remove.disabled ? 'Нельзя удалить текущий аккаунт' : 'Удалить аккаунт и заявку';
+    remove.addEventListener('click', () => deleteAccess(row.email));
+    actions.append(approve, reject, remove);
     tr.append(name, email, status, actions);
     body.appendChild(tr);
   });
 
   table.appendChild(body);
   host.appendChild(table);
+}
+
+async function deleteAccess(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) return;
+  if (!window.confirm(
+    'Удалить аккаунт ' + normalizedEmail + '?\\n\\n' +
+    'Пользователь потеряет доступ. Его аккаунт и заявка будут удалены безвозвратно.'
+  )) return;
+
+  const { error } = await client.functions.invoke('delete-access', {
+    body: { email: normalizedEmail }
+  });
+  if (error) {
+    let details = error.message || 'неизвестная ошибка';
+    try {
+      const response = error.context;
+      const body = response && typeof response.json === 'function' ? await response.json() : null;
+      if (body?.error) details = body.error;
+    } catch (e) {}
+    window.alert('Не удалось удалить пользователя: ' + details);
+    return;
+  }
+  await refreshAdminRequests();
 }
 
 async function updateAccess(email, enabled) {
