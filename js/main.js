@@ -51,5 +51,7 @@ safe('collapse', () => collapse.init({ labelPage: label.show }));
 
 // Работа без интернета: сохраняет сайт на устройстве
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const registerWorker = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState === 'complete') registerWorker();
+  else window.addEventListener('load', registerWorker, { once: true });
 }
