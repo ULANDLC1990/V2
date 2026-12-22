@@ -14,7 +14,25 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div class="app" id="app">
+  <section id="authGate" class="auth-gate" aria-live="polite">
+    <form id="authForm" class="auth-card">
+      <h1>LCDR HUB</h1>
+      <div class="auth-modes">
+        <button id="authLoginMode" type="button" class="selected">Вход</button>
+        <button id="authSignupMode" type="button">Регистрация</button>
+      </div>
+      <label for="authName" id="authNameLabel" hidden>Имя</label>
+      <input id="authName" type="text" autocomplete="name" maxlength="80" hidden>
+      <label for="authEmail">Email</label>
+      <input id="authEmail" type="email" autocomplete="username" required>
+      <label for="authPassword">Пароль</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+      <button id="authSubmit" type="submit">Войти</button>
+      <p id="authMessage" role="status"></p>
+    </form>
+  </section>
+
+  <div class="app" id="app" style="display:none">
 
     <!-- Верхняя панель -->
     <header class="topbar">
@@ -108,6 +126,6 @@
   <script type="module" src="js/health.js"></script>
 
   <!-- Весь остальной сайт: точка входа подтягивает модули сама -->
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/auth.js"></script>
 </body>
 </html>
