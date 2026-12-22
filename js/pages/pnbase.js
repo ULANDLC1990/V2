@@ -152,7 +152,8 @@ async function refreshLocationStats() {
     const compareNum = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
     [...locations.values()].forEach((item) => {
       const n = item.name;
-      const bucket = /^\d+$/.test(n) ? 0 : /^\d+[a-z]$/i.test(n) ? 1 : /^\d+\.\d+$/.test(n) ? 2 : 3;
+      const decimal = /^(\d+)\.(\d+)$/.exec(n);
+      const bucket = /^\d+$/.test(n) ? 0 : /^\d+[a-z]$/i.test(n) ? 1 : decimal && Number(decimal[1]) < 3 ? 2 : 3;
       buckets[bucket].push({ name:n, count:item.pns.size });
     });
     buckets.forEach((b) => b.sort((a,b) => compareNum(a.name,b.name)));
