@@ -148,8 +148,7 @@ async function refreshAdminRequests() {
     const actions = document.createElement('td');
     const approve = document.createElement('button');
     approve.type = 'button';
-    approve.textContent = 'Одобрить';
-    approve.disabled = row.enabled;
+    approve.textContent = row.enabled ? 'Подтвердить email' : 'Одобрить';
     approve.addEventListener('click', () => updateAccess(row.email, true));
     const reject = document.createElement('button');
     reject.type = 'button';
@@ -166,13 +165,17 @@ async function refreshAdminRequests() {
 }
 
 async function updateAccess(email, enabled) {
-  const { error } = await client.from('app_access').update({
-    enabled,
-    status: enabled ? 'approved' : 'rejected',
-    updated_at: new Date().toISOString()
-  }).eq('email', email);
+  const { error } = await client.functions.invoke('approve-access', {
+    body: { email, enabled }
+  });
   if (error) {
-    window.alert('Не удалось изменить доступ: ' + error.message);
+    let details = error.message || 'неизвестная ошибка';
+    try {
+      const response = error.context;
+      const body = response && typeof response.json === 'function' ? await response.json() : null;
+      if (body?.error) details = body.error;
+    } catch (e) {}
+    window.alert('Не удалось изменить доступ: ' + details);
     return;
   }
   await refreshAdminRequests();
