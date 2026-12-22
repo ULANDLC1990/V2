@@ -6,7 +6,7 @@
    Контейнер: <section id="photoPage">. Работает по HTTPS или на localhost.
    Для удаления в Supabase нужна политика на storage.objects (см. инструкцию).
    Тексты вкладки: uk / pl / en (словарь DICT). Камера запускается в show() и гасится в hide(). */
-import { createIsolatedClient } from '../core/supabase.js';
+import { sb } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
 import { esc } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
@@ -213,7 +213,6 @@ const MARKUP = `
 const $ = (id) => document.getElementById(id);
 let inited = false;
 let stream = null;
-let client = null;
 let userCam = false;     // камеру выбрали вручную: автовыбор её не меняет
 let autoCamTried = false; // автовыбор камеры за это открытие вкладки уже выполнен
 let sheetCache = { at: 0, idx: null }; // серийный номер -> фамилия из таблицы
@@ -230,21 +229,7 @@ function msg(text) {
   if (text) msgTimer = setTimeout(() => { $('ph-msg').textContent = ''; }, 8000);
 }
 
-// Отдельный клиент для вкладки Photo (без сессии), чтобы не конфликтовать с другими клиентами сайта
-function sb() {
-  if (!client) {
-    client = createIsolatedClient({
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-        storageKey: 'sb-photo-tab'
-      }
-    });
-  }
-  return client;
-}
-
+// Photo uses the shared authenticated Supabase client from core/supabase.js.
 /* ---------- Серийный номер из Repair Log ---------- */
 
 // Самая свежая запись Repair Log. Неотправленные записи этого устройства новее базы
