@@ -8,6 +8,7 @@
    Supabase здесь нужен только для скачивания фото по двойному клику на серийном номере. */
 import { APP_CONFIG } from '../core/config.js';
 import { sb } from '../core/supabase.js';
+import { createIsolatedClient } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
 import { fromSerial } from '../core/diagonals.js';
 import { esc as escHtml } from '../core/util.js';
@@ -530,6 +531,17 @@ function lvToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
 }
 
+// Storage uses the existing anon-only photos policies; download marks use the shared authenticated client.
+let photoStorageClient = null;
+function photosClient() {
+  if (!photoStorageClient) {
+    photoStorageClient = createIsolatedClient({
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'sb-live-photo' }
+    });
+  }
+  return photoStorageClient;
+}
+
 // Файлы в бакете: ФАМИЛИЯ__серийный.jpg (первое фото, до ремонта) и ФАМИЛИЯ__серийный__2.jpg (второе, после ремонта).
 // Двойной клик скачивает все фото этого номера: серийный_1.jpg, серийный_2.jpg
 function photoIndex(name, sn) {
@@ -543,7 +555,7 @@ async function downloadPhoto(rawSn) {
   const sn = String(rawSn || '').trim().replace(/[^A-Za-z0-9_-]/g, '');
   if (!sn) return;
   try {
-    const client = sb();
+    const client = photosClient();
     const { data, error } = await client.storage.from('photos').list('', {
       limit: 1000,
       sortBy: { column: 'updated_at', order: 'desc' }
@@ -577,7 +589,7 @@ async function downloadPhoto(rawSn) {
       saved.push(saveName);
 
       // Отметка «скачано» для вкладки Photo (таблица photo_downloads). Ошибка отметки не мешает скачиванию
-      try { await client.rpc('mark_photo_downloaded', { p_name: file.name }); } catch (e) {}
+      try { await sb().rpc('mark_photo_downloaded', { p_name: file.name }); } catch (e) {}
       if (k < files.length - 1) await pause(500); // браузеру нужна пауза между несколькими скачиваниями
     }
     lvToast(t('phOk', { n: saved.join(', ') }));
