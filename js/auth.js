@@ -148,7 +148,9 @@ async function refreshAdminRequests() {
     const actions = document.createElement('td');
     const approve = document.createElement('button');
     approve.type = 'button';
-    approve.textContent = row.enabled ? 'Подтвердить email' : 'Одобрить';
+    const alreadyApproved = row.enabled && row.status === 'approved';
+    approve.textContent = alreadyApproved ? 'Доступ открыт' : 'Одобрить и открыть вход';
+    approve.disabled = alreadyApproved;
     approve.addEventListener('click', () => updateAccess(row.email, true));
     const reject = document.createElement('button');
     reject.type = 'button';
@@ -230,10 +232,10 @@ async function showSession(session) {
     }
 
     const access = data?.[0];
-    if (!access?.enabled) {
+    if (!access?.enabled || access.status !== 'approved') {
       const reason = access?.status === 'rejected'
         ? 'Заявка на доступ отклонена.'
-        : 'Заявка создана. Дождитесь одобрения администратора.';
+        : 'Заявка создана. Дождитесь одобрения администратора. Подтверждать почту не нужно.';
       gateMessage = reason;
       await client.auth.signOut();
       showGate(reason);
@@ -292,7 +294,7 @@ form.addEventListener('submit', async (event) => {
       if (data.session) {
         await showSession(data.session);
       } else {
-        message.textContent = 'Аккаунт создан. Подтвердите email по ссылке из письма, затем войдите. Доступ откроется после одобрения.';
+        message.textContent = 'Заявка создана. Подтверждать почту не нужно. После одобрения администратора войдите с этим email и паролем.';
         message.style.color = '#86efac';
         resendButton.hidden = false;
       }
