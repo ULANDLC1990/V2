@@ -251,7 +251,12 @@ function sb() {
 async function latestRepairSn() {
   try {
     const q = JSON.parse(localStorage.getItem(RL_QUEUE_KEY) || '[]');
-    if (q.length) { const r = q[q.length - 1]; return { sn: r.sn, when: ((r.date || '') + ' ' + (r.time || '')).trim() }; }
+    const queued = Array.isArray(q)
+      ? [...q].reverse().find(item => cleanSerial(item && item.sn).length >= 3)
+      : null;
+    if (queued) {
+      return { sn: cleanSerial(queued.sn), when: ((queued.date || '') + ' ' + (queued.time || '')).trim() };
+    }
   } catch (e) {}
   const res = await Promise.race([
     sb().from('repair_log').select('panel_sn,repair_date,repair_time').order('id', { ascending: false }).limit(1),
