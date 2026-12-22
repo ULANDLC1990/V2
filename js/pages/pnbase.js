@@ -10,11 +10,10 @@ import { printInFrame, pageCss } from '../core/print.js';
 import { pick, onLangChange } from '../i18n.js';
 
 const CSS = `
-#pnbaseSection .pb-location-heading { margin:0 0 12px; }
 #pnbaseSection .pb-location-card { min-width:0; max-height:min(72vh,760px); overflow:auto; background:#0b111b; border:1px solid #263241; border-radius:12px; padding:12px; color:#d5dde7; box-sizing:border-box; }
 #pnbaseSection .pb-location-title { margin:0 0 4px; font-size:16px; }
 #pnbaseSection .pb-location-note { color:#aab7c8; font-size:12px; margin:0; }
-#pnbaseSection .pb-workspace { display:grid; grid-template-columns:minmax(190px,.8fr) minmax(420px,2.4fr) minmax(190px,.8fr); gap:12px; align-items:start; }
+#pnbaseSection .pb-workspace { display:grid; grid-template-columns:minmax(230px,1fr) minmax(380px,2fr) minmax(230px,1fr); gap:12px; align-items:start; }
 #pnbaseSection .pb-location-column { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px; min-width:0; }
 #pnbaseSection .pb-work-column { display:flex; flex-direction:column; gap:12px; min-width:0; }
 #pnbaseSection .pb-location-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; min-height:46px; background:#0e1520; border:1px solid #202b39; border-radius:9px; }
@@ -25,7 +24,7 @@ const CSS = `
 #pnbaseSection .pb-location-bars i { display:block; width:5px; background:#202936; border-radius:2px 2px 0 0; }
 #pnbaseSection .pb-location-bars i:nth-child(1){height:5px} #pnbaseSection .pb-location-bars i:nth-child(2){height:8px} #pnbaseSection .pb-location-bars i:nth-child(3){height:11px} #pnbaseSection .pb-location-bars i:nth-child(4){height:14px} #pnbaseSection .pb-location-bars i:nth-child(5){height:17px}
 #pnbaseSection .pb-location-bars i.on:nth-child(1){background:#159447} #pnbaseSection .pb-location-bars i.on:nth-child(2){background:#6f9d14} #pnbaseSection .pb-location-bars i.on:nth-child(3){background:#a78c0a} #pnbaseSection .pb-location-bars i.on:nth-child(4){background:#c66c12} #pnbaseSection .pb-location-bars i.on:nth-child(5){background:#b8372c}
-@media(max-width:980px){#pnbaseSection .pb-workspace{grid-template-columns:minmax(170px,.7fr) minmax(330px,2fr) minmax(170px,.7fr);gap:8px} #pnbaseSection .pb-location-card{padding:8px}}
+@media(max-width:980px){#pnbaseSection .pb-workspace{grid-template-columns:minmax(190px,.9fr) minmax(330px,1.8fr) minmax(190px,.9fr);gap:8px} #pnbaseSection .pb-location-card{padding:8px}}
 @media(max-width:720px){#pnbaseSection .pb-workspace{display:flex;flex-direction:column} #pnbaseSection .pb-work-column{order:0;width:100%} #pnbaseSection .pb-location-card{order:1;width:100%;max-height:none} #pnbaseSection .pb-location-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
 @media(max-width:420px){#pnbaseSection .pb-location-row{padding:7px;}}
 #pnbaseSection .pb-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
@@ -59,7 +58,6 @@ const SYNC_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 
 const SECTION = `
 <div id="pnbaseSection">
-  <div class="pb-location-heading"><h3 class="pb-location-title" id="pbLocationTitle"></h3><p class="pb-location-note" id="pbLocationNote"></p></div>
   <div class="pb-workspace">
     <aside class="pb-location-card" aria-label="Decimal locations"><div class="pb-location-column" id="pbLocationLeft" aria-live="polite"></div></aside>
     <div class="pb-work-column">
