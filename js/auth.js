@@ -323,7 +323,18 @@ form.addEventListener('submit', async (event) => {
       });
       document.getElementById('authPassword').value = '';
       if (error) {
-        message.textContent = 'Не удалось создать аккаунт. Проверьте данные и попробуйте снова.';
+        const reason = String(error.message || '');
+        if (/already registered|already exists|user exists/i.test(reason)) {
+          message.textContent = 'Аккаунт с таким email уже существует. Войдите или используйте восстановление пароля.';
+        } else if (/password/i.test(reason)) {
+          message.textContent = 'Пароль не прошёл требования сервиса. Используйте более длинный пароль и попробуйте снова.';
+        } else if (/rate limit|too many requests/i.test(reason)) {
+          message.textContent = 'Слишком много попыток регистрации. Подождите и попробуйте позже.';
+        } else if (/signup.*disabled|signups not allowed/i.test(reason)) {
+          message.textContent = 'Регистрация сейчас отключена в настройках сайта. Обратитесь к администратору.';
+        } else {
+          message.textContent = 'Регистрация не удалась: ' + (reason || 'проверьте данные и повторите попытку.');
+        }
         return;
       }
       if (data.session) {
