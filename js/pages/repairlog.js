@@ -275,7 +275,8 @@ let netDownUntil = 0;   // до этого момента считаем, что
 let flushing = false;
 let lastSendErr = '';
 let netNoteTimer = null;
-let submitting = false;\n// Запрос PN в установленное расширение LCDR–TRC. Ответ принимается только от этой страницы.
+let submitting = false;
+// Запрос PN в установленное расширение LCDR–TRC. Ответ принимается только от этой страницы.
 const trcPending = new Map();
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.origin !== location.origin) return;
