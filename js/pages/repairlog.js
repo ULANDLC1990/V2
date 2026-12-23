@@ -84,7 +84,8 @@ const T = {
     add: '+ Add', statusPh: 'Status (OK, VV, H...)',
     search: 'Search by serial number (all records)', empty: 'No records',
     clear: 'Clear status', errLoad: 'Load error: ', errSave: 'Save error: ',
-    noPn: 'PN not found in the database or TRC. Label not printed.',\n    trcLogin: 'Log in to TRC in the browser, then try printing again.', trcDown: 'LCDR–TRC extension is not responding. Check that it is installed and enabled for this site.',
+    noPn: 'PN not found in the database or TRC. Label not printed.',
+    trcLogin: 'Log in to TRC in the browser, then try printing again.', trcDown: 'LCDR–TRC extension is not responding. Check that it is installed and enabled for this site.',
     noPrinter: 'Label printing is not available on this page.',
     offline: 'No connection. Records are saved on this device and will be sent automatically.', pending: ' Waiting to send: ', sent: 'Sent: ', labelsLeft: 'Connection restored, records sent. Labels were NOT printed for:\n', sendErr: ' Send error: ', baseInfo: 'PN base on this device: ', baseRows: ' rows, updated ', baseLoading: 'not loaded yet'
   },
@@ -93,7 +94,8 @@ const T = {
     add: '+ Додати', statusPh: 'Статус (OK, VV, H...)',
     search: 'Пошук за серійним номером (уся база)', empty: 'Немає записів',
     clear: 'Очистити статус', errLoad: 'Помилка завантаження: ', errSave: 'Помилка збереження: ',
-    noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',\n    trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcDown: 'Розширення LCDR–TRC не відповідає. Перевірте, чи воно встановлене та дозволене для цього сайту.',
+    noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
+    trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcDown: 'Розширення LCDR–TRC не відповідає. Перевірте, чи воно встановлене та дозволене для цього сайту.',
     noPrinter: 'Друк етикеток недоступний на цій сторінці.',
     offline: 'Немає зв\'язку з базою. Записи збережено на цьому пристрої й відправляться самі.', pending: ' Чекають відправки: ', sent: 'Відправлено: ', labelsLeft: 'Зв\'язок відновлено, записи відправлено. Етикетки НЕ надруковано для:\n', sendErr: ' Помилка відправки: ', baseInfo: 'База PN на пристрої: ', baseRows: ' рядків, оновлена ', baseLoading: 'ще не завантажена'
   },
@@ -102,7 +104,8 @@ const T = {
     add: '+ Dodaj', statusPh: 'Status (OK, VV, H...)',
     search: 'Szukaj po numerze seryjnym (cała baza)', empty: 'Brak wpisów',
     clear: 'Wyczyść status', errLoad: 'Błąd ładowania: ', errSave: 'Błąd zapisu: ',
-    noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',\n    trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcDown: 'Rozszerzenie LCDR–TRC nie odpowiada. Sprawdź, czy jest zainstalowane i włączone dla tej strony.',
+    noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
+    trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcDown: 'Rozszerzenie LCDR–TRC nie odpowiada. Sprawdź, czy jest zainstalowane i włączone dla tej strony.',
     noPrinter: 'Drukowanie etykiet jest niedostępne na tej stronie.',
     offline: 'Brak połączenia z bazą. Wpisy są zapisane na tym urządzeniu i zostaną wysłane automatycznie.', pending: ' Czeka na wysłanie: ', sent: 'Wysłano: ', labelsLeft: 'Połączenie przywrócone, wpisy wysłane. Etykiety NIE zostały wydrukowane dla:\n', sendErr: ' Błąd wysyłania: ', baseInfo: 'Baza PN na urządzeniu: ', baseRows: ' wierszy, zaktualizowana ', baseLoading: 'jeszcze nie wczytana'
   }
