@@ -338,7 +338,7 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
   // Печать по SN для журнала ремонта (вызывается из repairlog.js при статусе OK).
   // Формат берётся из переключателя этой вкладки: 100×78 или 130×76.
   // Возвращает false, если PN по SN не найден в базе.
-  const printBySn = async function (sn, offline) {
+  const printBySn = async function (sn, offline, fallbackPn) {
     const clean = String(sn || '').trim().toUpperCase();
     if (!clean) return false;
     const d = await getPn(clean, offline);
@@ -347,7 +347,7 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
     let m = mode;
     try { m = localStorage.getItem(CFG.modeKey) === '2' ? '2' : '1'; } catch (e) {}
 
-    const item = { sn: clean, pn: d.pn, brand: d.brand };
+    const item = { sn: clean, pn, brand: d.brand };
     if (m === '2') printNew([item], false);
     else printStd([item], false);
     return true;
