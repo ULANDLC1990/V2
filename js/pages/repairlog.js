@@ -649,8 +649,20 @@ async function submitRecord(sn, status, rawInput) {
   // Печать один раз на запись, даже если в связке несколько кодов для печати
   if (wantPrint) {
     try {
-      const printed = await printFinal2BySn(sn);
-      if (!printed) alert(tr().noPn);
+      let printed = await printFinal2BySn(sn);
+      let trcError = '';
+      if (!printed) {
+        const answer = await requestTrcPn(sn);
+        trcError = answer && answer.error || '';
+        if (answer && answer.pn) {
+          printed = await printFinal2BySn(sn, false, answer.pn, answer.brand);
+        }
+      }
+      if (!printed) {
+        if (trcError === 'LOGIN') alert(tr().trcLogin);
+        else if (trcError === 'DOWN') alert(tr().trcDown);
+        else alert(tr().noPn);
+      }
     } catch (err) {
       alert(tr().noPn);
     }
