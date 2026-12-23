@@ -338,16 +338,17 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
   // Печать по SN для журнала ремонта (вызывается из repairlog.js при статусе OK).
   // Формат берётся из переключателя этой вкладки: 100×78 или 130×76.
   // Возвращает false, если PN по SN не найден в базе.
-  const printBySn = async function (sn, offline, fallbackPn) {
+  const printBySn = async function (sn, offline, fallbackPn, fallbackBrand) {
     const clean = String(sn || '').trim().toUpperCase();
     if (!clean) return false;
     const d = await getPn(clean, offline);
-    if (!d.pn) return false;
+    const pn = d.pn || String(fallbackPn || '').trim();
+    if (!pn) return false;
 
     let m = mode;
     try { m = localStorage.getItem(CFG.modeKey) === '2' ? '2' : '1'; } catch (e) {}
 
-    const item = { sn: clean, pn, brand: d.brand };
+    const item = { sn: clean, pn, brand: fallbackBrand || d.brand };
     if (m === '2') printNew([item], false);
     else printStd([item], false);
     return true;
@@ -499,8 +500,8 @@ export const final1 = { init: station1.init, show: station1.show };
 export const final2 = { init: station2.init, show: station2.show };
 
 // Для журнала ремонта: печатает станция II, даже если открыта другая страница
-export async function printFinal2BySn(sn, offline) {
-  return station2.printBySn(sn, offline);
+export async function printFinal2BySn(sn, offline, fallbackPn, fallbackBrand) {
+  return station2.printBySn(sn, offline, fallbackPn, fallbackBrand);
 }
 
 // ===== Горячие клавиши (один обработчик на обе станции) =====
