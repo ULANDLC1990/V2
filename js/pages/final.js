@@ -374,6 +374,7 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
     root.innerHTML = MARKUP;
     bindEvents();
     applyText();
+    loaded = true;
     render();
     inited = true;
 
