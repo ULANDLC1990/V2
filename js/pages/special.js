@@ -63,7 +63,7 @@ const STYLE = `#specialPage { width: 100%; max-width: none; margin: 0; }
 #specialPage .sp-card-head h2 { margin: 0; font-size: 1rem; color: #58a0ff; }
 #specialPage .sp-card-number { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; flex: none; border-radius: .5rem; background: rgba(99, 72, 239, .2); color: #a9a0ff; font-size: .75rem; font-weight: 800; }
 #specialPage .sp-data-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .55rem; }
-#specialPage .sp-data-row-repeat { grid-template-columns: minmax(0,1fr) auto; margin-top: .7rem; padding-top: .7rem; border-top: 1px solid rgba(255,255,255,.1); }
+#specialPage .sp-data-row-repeat { grid-template-columns: minmax(0,1fr) auto; margin-top: .6rem; }
 #specialPage .sp-data-row > .form-input { min-width: 0; }
 #specialPage .sp-scc-line { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .55rem; margin-bottom: .6rem; }
 #specialPage .sp-scc-line .form-input { min-width: 0; }
