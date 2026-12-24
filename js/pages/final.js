@@ -21,10 +21,9 @@
    Экспорт: final1 и final2 ({ init, show }); язык берётся из i18n.js. */
 import { createTranslator, onLangChange } from '../i18n.js';
 import { APP_CONFIG } from '../core/config.js';
-import { sb } from '../core/supabase.js';
 import { esc, parseCSV, isTyping, copyText } from '../core/util.js';
 import { printList } from '../core/print.js';
-import { TV, fromBase, localPn, pnbRemember } from '../core/pncache.js';
+import { localPn } from '../core/pncache.js';
 
 // ===== Общее для обеих станций =====
 const SHEET_ID = APP_CONFIG.SHEET_ID;
@@ -145,45 +144,13 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
 
   /* ---------- Данные: таблица Google (CSV) и PN из базы ---------- */
 
-  // offline = true: связи нет, для TBV и TOV базу не спрашиваем
-  async function getPn(sn, offline) {
-    const now = Date.now();
-    const c = dbCache.get(sn);
-    if (c && (c.ok || now - c.t < RETRY_MS)) return c.data;
-
-    if (offline || navigator.onLine === false) {
-      const lp = fromBase(sn) || localPn(sn);
-      if (lp) return lp;
-    }
-
-    try {
-      const lookup = sb().from(TV.TABLE).select(`${TV.PN}, ${TV.BRAND}`).eq(TV.SN, sn).limit(1);
-      const { data, error } = await Promise.race([
-        lookup,
-        new Promise((_, rej) => setTimeout(() => rej(new Error('network timeout')), 8000))
-      ]);
-      if (!error && data && data.length) {
-        const d = { pn: data[0][TV.PN] || 'N/A', brand: data[0][TV.BRAND] || '-' };
-        pnbRemember(sn, d.pn, d.brand);
-        dbCache.set(sn, { ok: true, data: d, t: now });
-        return d;
-      }
-      if (!error) {
-        const fb = localPn(sn);
-        if (fb) { dbCache.set(sn, { ok: true, data: fb, t: now }); return fb; }
-      } else {
-        // ошибка связи: PN из базы на устройстве, для TBV и TOV ещё и по номеру (в кэш не кладём, чтобы потом взять настоящий из базы)
-        const fb = fromBase(sn) || localPn(sn);
-        if (fb) return fb;
-      }
-    } catch (e) {
-      const fb = fromBase(sn) || localPn(sn);
-      if (fb) return fb;
-    }
-
-    const nf = { pn: null, brand: '-' };
-    dbCache.set(sn, { ok: false, data: nf, t: now });
-    return nf;
+  // Для остальных номеров PN вводится вручную или подставляется расширением.
+  async function getPn(sn) {
+    const cached = dbCache.get(sn);
+    if (cached) return cached.data;
+    const data = localPn(sn) || { pn: null, brand: '-' };
+    if (data.pn) dbCache.set(sn, { ok: true, data, t: Date.now() });
+    return data;
   }
 
   // Загрузка идёт независимо от того, открыта ли страница
