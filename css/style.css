@@ -398,8 +398,9 @@ html, body {
 
 /* ===== PN Base: ограничение ширины и размеров ===== */
 #pnbasePage #pnbaseSection {
-  max-width: 64rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 #pnbasePage #pnbaseSection .form-input {
   font-size: 0.85rem;
