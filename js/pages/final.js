@@ -1,4 +1,4 @@
-/* Final inspection station I и II: списки SN из Google Таблицы (вкладки FI 1 и FI 2), печать этикеток.
+/* Final inspection station I и II: печать этикеток.
    Один модуль на обе станции. Каждая станция создаётся отдельно (createStation): своя страница, свой список,
    свой формат 100×78 или 130×76, свои ключи в localStorage. Общее: подключение к базе, база PN на устройстве
    (core/pncache.js), горячие клавиши.
@@ -12,7 +12,6 @@
      Alt+O   — 1 этикетка с брендом.
      Ctrl+C  — копирование выделенной колонки (только на открытой странице Final I или Final II).
    Двойной клик по серийному номеру — копирование в буфер обмена (без уведомления).
-   Данные обновляются в фоне каждые 5 секунд, независимо от того, открыта ли страница.
 
    printFinal2BySn(sn, offline) — печать по SN на станции II в формате, выбранном на её странице.
    Её вызывает журнал ремонта (repairlog.js); не зависит от того, какая страница открыта.
@@ -20,26 +19,21 @@
    Контейнеры: <section id="final1Page"> и <section id="final2Page">.
    Экспорт: final1 и final2 ({ init, show }); язык берётся из i18n.js. */
 import { createTranslator, onLangChange } from '../i18n.js';
-import { APP_CONFIG } from '../core/config.js';
-import { esc, parseCSV, isTyping, copyText } from '../core/util.js';
+import { esc, isTyping, copyText } from '../core/util.js';
 import { printList } from '../core/print.js';
 import { localPn } from '../core/pncache.js';
 
 // ===== Общее для обеих станций =====
-const SHEET_ID = APP_CONFIG.SHEET_ID;
-const RETRY_MS = 3000, REFRESH_MS = 5000, FETCH_TIMEOUT_MS = 15000, MAX_ROWS = 10;
 
 // Станции: страница, вкладка таблицы, ключ формата
 const CONFIGS = {
   final1: {
     name: 'final1',
-    gid: '0',                       // вкладка таблицы: FI 1
     pageId: 'final1Page',
     modeKey: 'final1Mode'
   },
   final2: {
     name: 'final2',
-    gid: '193025884',               // вкладка таблицы: FI 2
     pageId: 'final2Page',
     modeKey: 'final2Mode'
   }
@@ -53,9 +47,9 @@ function createStation(CFG) {
 
   /* ===== Переклади (uk / pl / en) ===== */
   const I18N = {
-    en: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Print", loading: "Loading data...", noRecords: "No records in the sheet yet", batchNormal: "🖨️ Print selected", batchBrand: "🖨️ Print selected with Brand", titleNew: "Print new format 130x76 mm", titleTwo: "Print 2 copies", titleTwoBrand: "Print 2 copies with Brand", toastSel: "🖍️ Selected {n} — Ctrl+C to copy", toastCopied: "✅ Copied {n} values", toastPn: "⏳ PN not found in the database yet" },
-    uk: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Друк", loading: "Завантаження даних...", noRecords: "У таблиці ще немає записів", batchNormal: "🖨️ Друк вибраних", batchBrand: "🖨️ Друк вибраних з Brand", titleNew: "Друк новий формат 130x76мм", titleTwo: "Друк 2 копії", titleTwoBrand: "Друк 2 копії з Brand", toastSel: "🖍️ Виділено {n} — Ctrl+C щоб скопіювати", toastCopied: "✅ Скопійовано {n} значень", toastPn: "⏳ PN ще не знайдено в базі" },
-    pl: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Druk", loading: "Ładowanie danych...", noRecords: "W arkuszu nie ma jeszcze rekordów", batchNormal: "🖨️ Drukuj wybrane", batchBrand: "🖨️ Drukuj wybrane z Brand", titleNew: "Drukuj nowy format 130x76 mm", titleTwo: "Drukuj 2 kopie", titleTwoBrand: "Drukuj 2 kopie z Brand", toastSel: "🖍️ Zaznaczono {n} — Ctrl+C, aby skopiować", toastCopied: "✅ Skopiowano wartości: {n}", toastPn: "⏳ PN nie został jeszcze znaleziony w bazie" }
+    en: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Print", loading: "Loading data...", noRecords: "No records to display", batchNormal: "🖨️ Print selected", batchBrand: "🖨️ Print selected with Brand", titleNew: "Print new format 130x76 mm", titleTwo: "Print 2 copies", titleTwoBrand: "Print 2 copies with Brand", toastSel: "🖍️ Selected {n} — Ctrl+C to copy", toastCopied: "✅ Copied {n} values", toastPn: "⏳ PN not found in the database yet" },
+    uk: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Друк", loading: "Завантаження даних...", noRecords: "Немає записів для відображення", batchNormal: "🖨️ Друк вибраних", batchBrand: "🖨️ Друк вибраних з Brand", titleNew: "Друк новий формат 130x76мм", titleTwo: "Друк 2 копії", titleTwoBrand: "Друк 2 копії з Brand", toastSel: "🖍️ Виділено {n} — Ctrl+C щоб скопіювати", toastCopied: "✅ Скопійовано {n} значень", toastPn: "⏳ PN ще не знайдено в базі" },
+    pl: { colSn: "Serial Number (SN)", colPn: "Part Number (PN)", colBrand: "Brand", colPrint: "Druk", loading: "Ładowanie danych...", noRecords: "Brak rekordów do wyświetlenia", batchNormal: "🖨️ Drukuj wybrane", batchBrand: "🖨️ Drukuj wybrane z Brand", titleNew: "Drukuj nowy format 130x76 mm", titleTwo: "Drukuj 2 kopie", titleTwoBrand: "Drukuj 2 kopie z Brand", toastSel: "🖍️ Zaznaczono {n} — Ctrl+C, aby skopiować", toastCopied: "✅ Skopiowano wartości: {n}", toastPn: "⏳ PN nie został jeszcze znaleziony w bazie" }
   };
 
   const t = createTranslator(I18N);
@@ -153,60 +147,8 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
     return data;
   }
 
-  // Загрузка идёт независимо от того, открыта ли страница
-  async function loadProducts() {
-    if (loading) return;
-    loading = true;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
-    try {
-      // Основной адрес и запасной: если один не отвечает, пробуем другой
-      // Основной адрес качает только колонку C (серийники), запасной: всю таблицу
-      const urls = [
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${CFG.gid}&range=C:C&_nc=${Date.now()}`,
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${CFG.gid}&_nc=${Date.now()}`,
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${CFG.gid}&_nc=${Date.now()}`
-      ];
-      let res = null;
-      for (const url of urls) {
-        try {
-          const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
-          if (r.ok) { res = r; break; }
-        } catch (e) {}
-      }
-      if (!res) throw new Error('sheet');
-      const rows = parseCSV(await res.text());
-      // В коротком ответе одна колонка (серийники), в полном серийник стоит третьим
-      const col = rows[0] && rows[0].length === 1 ? 0 : 2;
-
-      const sns = [];
-      for (let i = 1; i < rows.length; i++) {
-        const sn = rows[i] && rows[i][col] ? rows[i][col].trim() : '';
-        if (sn && sn.toUpperCase() !== 'SERIAL NUMBER') sns.push(sn);
-      }
-      const last = sns.slice(-MAX_ROWS).reverse();
-      const keep = new Set(last);
-      for (const k of dbCache.keys()) if (!keep.has(k)) dbCache.delete(k);
-
-      const items = [];
-      for (const sn of last) {
-        const d = await getPn(sn);
-        items.push({ sn, pn: d.pn, brand: d.brand });
-      }
-
-      products = items;
-      // Убираем из выбора строки, которых уже нет в таблице
-      const present = new Set(products.map(p => p.sn));
-      for (const sn of [...selected]) if (!present.has(sn)) selected.delete(sn);
-      flushRender();
-    } catch (e) {
-      console.warn(`${P}: данные временно недоступны`);
-    } finally {
-      clearTimeout(timer);
-      loaded = true;
-      loading = false;
-    }
-  }
+  // Список SN больше не загружается из внешней таблицы. PN для печати
+  // по-прежнему берётся из локального кэша Supabase или из переданного fallback.
 
   // Не перерисовываем таблицу, пока пользователь выделяет текст или колонку
   function hasTableSelection() {
@@ -417,12 +359,6 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
 
   /* ---------- Инициализация и вызовы из сайта ---------- */
 
-  // Фоновое обновление: работает постоянно, а не только на открытой странице
-  function startBackgroundRefresh() {
-    if (pollTimer) return;
-    pollTimer = setInterval(() => { if (!document.hidden) loadProducts(); }, REFRESH_MS);
-  }
-
   function init() {
     ensureHotkeys();
 
@@ -444,15 +380,12 @@ ${PAGE} .f-spin{display:inline-block;width:12px;height:12px;border:2px solid #37
     // Язык задаёт сайт (i18n.js)
     onLangChange(() => { applyText(); render(); });
 
-    startBackgroundRefresh();
-    loadProducts();
   }
 
   // Вызывается сайтом (app.js) при открытии страницы: показываем свежие данные сразу
   function show() {
     if (!inited) return;
-    loadProducts();
-    startBackgroundRefresh();
+    render();
   }
 
   return { init, show, isVisible, hotPrint, copyColumn, printBySn };
