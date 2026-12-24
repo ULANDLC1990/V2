@@ -16,16 +16,13 @@
    Для отладки из консоли: window.lcdrLog('текст', 'откуда') и window.lcdrHealth. */
 import { APP_CONFIG } from './core/config.js';
 import { sb, hasSupabase } from './core/supabase.js';
-import { esc, lsGet, lsSet, localDate } from './core/util.js';
-import { pnbInfo } from './core/pncache.js';
+import { esc, lsGet, lsSet } from './core/util.js';
 import { getLang } from './i18n.js';
 
 const BUILD = '2026-11-01.1-v2';    // версия сайта: попадает в каждую запись журнала
 const LOG_KEY = 'lcdr_errlog_v1', DEV_KEY = 'lcdr_device_v1', NAME_KEY = 'lcdr_device_name_v1';
 const MAX_LOG = 100;
 const PING_MS = 60000;              // как часто проверять базу
-const STALE_MIN = 180;              // данные старше этого (в минутах) в рабочее время считаются устаревшими
-const WORK_FROM = 6, WORK_TO = 22;  // рабочие часы для проверки «данные устарели»
 const RECENT_ERR_MS = 15 * 60000;   // ошибки за это время делают точку жёлтой
 
 const IGNORE = /ResizeObserver loop|chrome-extension:|moz-extension:/i;
@@ -120,7 +117,7 @@ async function sendRemote() {
 }
 
 /* ---------- Проверка состояния ---------- */
-const H = { ping: null, lastData: null };
+const H = { ping: null };
 let deferredInstall = null;
 
 async function ping() {
@@ -129,13 +126,11 @@ async function ping() {
     if (!hasSupabase()) throw new Error('supabase not loaded');
     const t0 = performance.now();
     const res = await Promise.race([
-      sb().from('fi_log').select('updated_at').eq('day', localDate()).order('updated_at', { ascending: false }).limit(1),
+      sb().from('pn_base').select('id').limit(1),
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
     ]);
     if (res.error) throw res.error;
     H.ping = { ok: true, ms: Math.round(performance.now() - t0), t: Date.now() };
-    const row = res.data && res.data[0];
-    H.lastData = row && row.updated_at ? Date.parse(row.updated_at) : null;
   } catch (e) {
     H.ping = { ok: false, t: Date.now(), err: String((e && e.message) || e).slice(0, 120) };
   }
@@ -151,24 +146,13 @@ function recentErrors() {
   return readLog().filter(e => e.t >= from).length;
 }
 
-function dataAgeMin() {
-  return H.lastData ? Math.max(0, Math.round((Date.now() - H.lastData) / 60000)) : null;
-}
-
-function inWorkHours() {
-  const h = new Date().getHours();
-  return h >= WORK_FROM && h < WORK_TO;
-}
-
 // 'unknown' | 'ok' | 'warn' | 'bad' и причины
 function compute() {
   const reasons = [];
   if (navigator.onLine === false) return { level: 'bad', reasons: ['offline'] };
   if (!H.ping) return { level: 'unknown', reasons };
   if (!H.ping.ok) return { level: 'bad', reasons: ['db'] };
-  const age = dataAgeMin();
   if (queueCount() > 0) reasons.push('queue');
-  if (age !== null && age > STALE_MIN && inWorkHours()) reasons.push('stale');
   if (recentErrors() > 0) reasons.push('errors');
   return { level: reasons.length ? 'warn' : 'ok', reasons };
 }
@@ -205,13 +189,6 @@ const T = {
 };
 const tx = () => T[String(getLang() || 'en').slice(0, 2)] || T.en;
 
-function agoText(ms) {
-  const t = tx(), m = Math.round(ms / 60000);
-  if (m < 1) return t.now;
-  if (m < 60) return m + ' ' + t.min + ' ' + t.ago;
-  if (m < 1440) return Math.floor(m / 60) + ' ' + t.h + ' ' + (m % 60) + ' ' + t.min + ' ' + t.ago;
-  return Math.floor(m / 1440) + ' ' + t.d + ' ' + t.ago;
-}
 const hhmmss = (ms) => new Date(ms).toLocaleTimeString([], { hour12: false });
 
 /* ---------- Индикатор и окно ---------- */
@@ -289,8 +266,6 @@ function renderPanel() {
   if (overlay.querySelector('.lh-name') && document.activeElement === overlay.querySelector('.lh-name')) return;
   const t = tx(), s = compute();
   const online = navigator.onLine !== false;
-  const age = dataAgeMin();
-  const pn = pnbInfo();
   const q = queueCount();
   const log = readLog().slice().reverse();
   const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -298,14 +273,10 @@ function renderPanel() {
 
   const dbVal = !H.ping ? esc(t.dbWait) : H.ping.ok ? esc(t.dbOk.replace('{ms}', H.ping.ms)) : esc(t.dbFail);
   const dbCls = !H.ping ? '' : H.ping.ok ? 'lh-ok' : 'lh-bad';
-  const dataVal = age === null ? esc(t.dataNone) : esc(agoText(age * 60000) + ' (' + hhmmss(H.lastData) + ')');
-  const dataCls = age !== null && age > STALE_MIN && inWorkHours() ? 'lh-warn' : '';
 
   let html = `<div class="lh-box"><h3 style="--c:${COLORS[s.level]}"><i></i>${esc(t.title)}: ${esc(t.level[s.level])}</h3>`;
   html += row(t.internet, esc(online ? t.on : t.off), online ? 'lh-ok' : 'lh-bad');
   html += row(t.db, dbVal, dbCls);
-  html += row(t.data, dataVal, dataCls);
-  html += row(t.pnbase, pn && pn.rows ? esc(pn.rows + ' ' + t.rows + ' ' + (pn.lastSync ? new Date(pn.lastSync).toLocaleString() : '-')) : esc(t.never));
   html += row(t.queue, String(q), q ? 'lh-warn' : '');
   html += row(t.version, esc(BUILD));
   html += row(t.device, esc(deviceId() + ' · ' + browserInfo()));
