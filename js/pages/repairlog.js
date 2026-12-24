@@ -86,7 +86,7 @@ const T = {
     noPn: 'PN not found in the database or TRC. Label not printed.',
     trcLogin: 'Log in to TRC in the browser, then try printing again.', trcMissing: 'LCDR–TRC extension is not active on this site. Enable its site access and reload the page.', trcDown: 'The extension is connected, but the TRC lookup timed out. Check the TRC connection and try again.',
     noPrinter: 'Label printing is not available on this page.',
-    accessButton: 'Доступ працівників', accessTitle: 'Доступ працівників', accessPhoto: 'Пошук і завантаження фото', accessLoading: 'Завантаження працівників…', accessNone: 'Немає схвалених працівників.', accessSaved: 'Доступ збережено.', accessSaveError: 'Не вдалося зберегти доступ.', accessLoadError: 'Не вдалося завантажити список працівників.'
+    accessButton: 'Worker access', accessTitle: 'Worker access', accessPhoto: 'Photo search and download', accessLoading: 'Loading workers…', accessNone: 'No approved workers.', accessSaved: 'Access saved.', accessSaveError: 'Could not save access.', accessLoadError: 'Could not load workers.',
     offline: 'No connection. Records are saved on this device and will be sent automatically.', pending: ' Waiting to send: ', sent: 'Sent: ', labelsLeft: 'Connection restored, records sent. Labels were NOT printed for:\n', sendErr: ' Send error: ', baseInfo: 'PN base on this device: ', baseRows: ' rows, updated ', baseLoading: 'not loaded yet'
   },
   uk: {
@@ -97,7 +97,7 @@ const T = {
     noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
     trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcMissing: 'Розширення LCDR–TRC не активне для цього сайту. Дозвольте доступ до сайту в налаштуваннях розширення й оновіть сторінку.', trcDown: 'Розширення підключене, але запит до TRC не завершився вчасно. Перевірте з’єднання з TRC і повторіть спробу.',
     noPrinter: 'Друк етикеток недоступний на цій сторінці.',
-    accessButton: 'Доступ працівників', accessTitle: 'Доступ працівників', accessPhoto: 'Пошук і завантаження фото', accessLoading: 'Завантаження працівників…', accessNone: 'Немає схвалених працівників.', accessSaved: 'Доступ збережено.', accessSaveError: 'Не вдалося зберегти доступ.', accessLoadError: 'Не вдалося завантажити список працівників.'
+    accessButton: 'Доступ працівників', accessTitle: 'Доступ працівників', accessPhoto: 'Пошук і завантаження фото', accessLoading: 'Завантаження працівників…', accessNone: 'Немає схвалених працівників.', accessSaved: 'Доступ збережено.', accessSaveError: 'Не вдалося зберегти доступ.', accessLoadError: 'Не вдалося завантажити список працівників.',
     offline: 'Немає зв\'язку з базою. Записи збережено на цьому пристрої й відправляться самі.', pending: ' Чекають відправки: ', sent: 'Відправлено: ', labelsLeft: 'Зв\'язок відновлено, записи відправлено. Етикетки НЕ надруковано для:\n', sendErr: ' Помилка відправки: ', baseInfo: 'База PN на пристрої: ', baseRows: ' рядків, оновлена ', baseLoading: 'ще не завантажена'
   },
   pl: {
@@ -108,7 +108,7 @@ const T = {
     noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
     trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcMissing: 'Rozszerzenie LCDR–TRC nie jest aktywne dla tej strony. Zezwól mu na dostęp do strony i odśwież ją.', trcDown: 'Rozszerzenie jest połączone, ale zapytanie do TRC przekroczyło limit czasu. Sprawdź połączenie z TRC i spróbuj ponownie.',
     noPrinter: 'Drukowanie etykiet jest niedostępne na tej stronie.',
-    accessButton: 'Dostęp pracowników', accessTitle: 'Dostęp pracowników', accessPhoto: 'Wyszukiwanie i pobieranie zdjęć', accessLoading: 'Ładowanie pracowników…', accessNone: 'Brak zatwierdzonych pracowników.', accessSaved: 'Dostęp zapisany.', accessSaveError: 'Nie udało się zapisać dostępu.', accessLoadError: 'Nie udało się załadować listy pracowników.'
+    accessButton: 'Dostęp pracowników', accessTitle: 'Dostęp pracowników', accessPhoto: 'Wyszukiwanie i pobieranie zdjęć', accessLoading: 'Ładowanie pracowników…', accessNone: 'Brak zatwierdzonych pracowników.', accessSaved: 'Dostęp zapisany.', accessSaveError: 'Nie udało się zapisać dostępu.', accessLoadError: 'Nie udało się załadować listy pracowników.',
     offline: 'Brak połączenia z bazą. Wpisy są zapisane na tym urządzeniu i zostaną wysłane automatycznie.', pending: ' Czeka na wysłanie: ', sent: 'Wysłano: ', labelsLeft: 'Połączenie przywrócone, wpisy wysłane. Etykiety NIE zostały wydrukowane dla:\n', sendErr: ' Błąd wysyłania: ', baseInfo: 'Baza PN na urządzeniu: ', baseRows: ' wierszy, zaktualizowana ', baseLoading: 'jeszcze nie wczytana'
   }
 };
