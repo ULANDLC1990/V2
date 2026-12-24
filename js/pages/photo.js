@@ -85,7 +85,7 @@ const LEGACY_WORKERS = [
 
 const STYLE = `
 #photoPage { padding: 1.25rem; overflow: auto; }
-#photoPage .ph-wrap { max-width: 1000px; margin: 0 auto; padding: 1.25rem; border-radius: 16px;
+#photoPage .ph-wrap { width: 100%; max-width: none; margin: 0; padding: 1.25rem; border-radius: 16px;
   background: rgba(8,10,18,0.6); border: 1px solid rgba(255,255,255,0.14); color: #fff;
   box-shadow: 0 8px 30px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
 #photoPage h2 { margin: 0 0 1rem; font-size: 1.15rem; font-weight: 700; color: #c4b5fd; }
