@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1220">
-  <title>Поиск деталей · LCDR HUB</title>
+  <title>Parts search · LCDR HUB</title>
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <style>
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; padding: 24px; color: #e5edf8; font: 15px Arial, sans-serif;
       background: linear-gradient(#07111dcc,#07111dcc), url("Background.jpg") center/cover fixed; }
     .shell { width: min(100%, 900px); margin: 0 auto; }
+    .worker-language { display:flex; justify-content:flex-end; gap:6px; margin-bottom:12px; }
+    .worker-language button { min-height:32px; padding:0 10px; background:#334155; }
+    .worker-language button.selected { background:#6045e8; }
     header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
     h1 { margin:0; font-size:clamp(22px,4vw,32px); }
     .muted { color:#aab7c8; }
@@ -48,31 +51,32 @@
 </head>
 <body>
   <main class="shell">
+    <div id="workerLanguage" class="worker-language"></div>
     <section id="gate" class="card auth-card">
-      <h1>Поиск деталей</h1>
-      <p class="muted">Войдите под своей одобренной учётной записью LCDR HUB.</p>
+      <h1 id="gateTitle">Parts search</h1>
+      <p id="loginHint" class="muted">Sign in with your approved LCDR HUB account.</p>
       <form id="loginForm">
-        <label for="email">Email</label>
+        <label id="emailLabel" for="email">Email</label>
         <input id="email" type="email" autocomplete="username" required>
-        <label for="password">Пароль</label>
+        <label id="passwordLabel" for="password">Password</label>
         <input id="password" type="password" autocomplete="current-password" required>
-        <button type="submit">Войти</button>
+        <button id="loginSubmit" type="submit">Sign in</button>
       </form>
       <p id="gateMessage" role="status"></p>
     </section>
 
     <section id="app" hidden>
       <header>
-        <h1>Поиск деталей</h1>
+        <h1 id="appTitle">Parts search</h1>
         <span id="signedInAs" class="muted"></span>
-        <button id="logout" type="button">Выйти</button>
+        <button id="logout" type="button">Sign out</button>
       </header>
       <section class="card">
         <form id="searchForm">
-          <label for="panelPn">Panel_pn</label>
+          <label id="searchLabel" for="panelPn">Panel_pn</label>
           <div class="search-row">
-            <input id="panelPn" type="search" autocomplete="off" placeholder="Введите или отсканируйте Panel_pn" required>
-            <button type="submit">Найти</button>
+            <input id="panelPn" type="search" autocomplete="off" placeholder="Enter or scan Panel_pn" required>
+            <button id="searchSubmit" type="submit">Search</button>
           </div>
         </form>
         <p id="searchMessage" role="status"></p>
