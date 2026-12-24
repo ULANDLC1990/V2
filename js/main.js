@@ -11,7 +11,6 @@ import { final1, final2 } from './pages/final.js';
 import * as label from './pages/label.js';
 import * as pnbase from './pages/pnbase.js';
 import * as special from './pages/special.js';
-import * as live from './pages/livedata.js';
 import * as repairlog from './pages/repairlog.js';
 import * as photo from './pages/photo.js?v=photo-mobile-camera-2';
 
@@ -22,7 +21,7 @@ import * as mobile from './features/mobile.js';
 // id страницы (ключ PAGES в app.js) -> модуль
 const pages = {
   final1, final2, special, label,
-  live, parts: pnbase,
+  parts: pnbase,
   photo, secret: repairlog
 };
 
@@ -36,7 +35,7 @@ safe('mobile', () => mobile.init());
 // Страницы
 [
   ['final1', final1], ['final2', final2], ['label', label], ['pnbase', pnbase], ['special', special],
-  ['live', live], ['repairlog', repairlog], ['photo', photo]
+  ['repairlog', repairlog], ['photo', photo]
 ].forEach(([name, m]) => safe(name, () => m.init()));
 
 // Надстройки над готовыми страницами
