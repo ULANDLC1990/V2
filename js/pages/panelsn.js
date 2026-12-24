@@ -9,9 +9,9 @@ import { createTranslator, onLangChange } from '../i18n.js';
 
 /* ---------- Тексты ---------- */
 const TXT = {
-  en: { downloadDropped: "Download dropped", droppedPrefix: "Not in the list", expandAll: "Expand all", collapseAll: "Collapse all", copied: "SQL script copied to clipboard — paste it in the Supabase SQL Editor", copyFail: "Could not copy the SQL script automatically", download: "Download CSV (for Supabase)", dropTitle: "Click or drop a file here", dropSub: ".xlsx, .xls, .csv — columns: Panel SN, TPV PN, Brand, Process", empty: "Upload a file to see the result", none: "No rows left after filtering", inFile: "In file", afterFilters: "After filters", dupes: "Duplicates removed", marked: "Marked as unneeded", ready: "To export", markTitle: "Mark as unneeded", readError: "Could not read the file" },
-  uk: { downloadDropped: "Завантажити відсіяні", droppedPrefix: "Не зі списку", expandAll: "Розгорнути все", collapseAll: "Згорнути все", copied: "SQL-скрипт скопійовано в буфер — вставте його в Supabase SQL Editor", copyFail: "Не вдалося автоматично скопіювати SQL-скрипт", download: "Завантажити CSV (для Supabase)", dropTitle: "Натисніть або перетягніть файл", dropSub: ".xlsx, .xls, .csv — колонки: Panel SN, TPV PN, Brand, Process", empty: "Завантажте файл, щоб побачити результат", none: "Після фільтрації рядків не залишилось", inFile: "У файлі", afterFilters: "Після фільтрів", dupes: "Дублікатів прибрано", marked: "Позначено непотрібними", ready: "До вивантаження", markTitle: "Позначити як непотрібне", readError: "Не вдалося прочитати файл" },
-  pl: { downloadDropped: "Pobierz odrzucone", droppedPrefix: "Spoza listy", expandAll: "Rozwiń wszystko", collapseAll: "Zwiń wszystko", copied: "Skrypt SQL skopiowany do schowka — wklej go w Supabase SQL Editor", copyFail: "Nie udało się automatycznie skopiować skryptu SQL", download: "Pobierz CSV (dla Supabase)", dropTitle: "Kliknij lub upuść plik", dropSub: ".xlsx, .xls, .csv — kolumny: Panel SN, TPV PN, Brand, Process", empty: "Wgraj plik, aby zobaczyć wynik", none: "Po filtrowaniu nie zostały żadne wiersze", inFile: "W pliku", afterFilters: "Po filtrach", dupes: "Usunięto duplikatów", marked: "Oznaczono jako zbędne", ready: "Do eksportu", markTitle: "Oznacz jako zbędne", readError: "Nie udało się odczytać pliku" }
+  en: { downloadDropped: "Download dropped", droppedPrefix: "Not in the list", expandAll: "Expand all", collapseAll: "Collapse all", copied: "SQL script copied to clipboard — paste it in the Supabase SQL Editor", copyFail: "Could not copy the SQL script automatically", download: "Download CSV", dropTitle: "Click or drop a file here", dropSub: ".xlsx, .xls, .csv — columns: Panel SN, TPV PN, Brand, Process", empty: "Upload a file to see the result", none: "No rows left after filtering", inFile: "In file", afterFilters: "After filters", dupes: "Duplicates removed", marked: "Marked as unneeded", ready: "To export", markTitle: "Mark as unneeded", readError: "Could not read the file" },
+  uk: { downloadDropped: "Завантажити відсіяні", droppedPrefix: "Не зі списку", expandAll: "Розгорнути все", collapseAll: "Згорнути все", copied: "SQL-скрипт скопійовано в буфер — вставте його в Supabase SQL Editor", copyFail: "Не вдалося автоматично скопіювати SQL-скрипт", download: "Завантажити CSV", dropTitle: "Натисніть або перетягніть файл", dropSub: ".xlsx, .xls, .csv — колонки: Panel SN, TPV PN, Brand, Process", empty: "Завантажте файл, щоб побачити результат", none: "Після фільтрації рядків не залишилось", inFile: "У файлі", afterFilters: "Після фільтрів", dupes: "Дублікатів прибрано", marked: "Позначено непотрібними", ready: "До вивантаження", markTitle: "Позначити як непотрібне", readError: "Не вдалося прочитати файл" },
+  pl: { downloadDropped: "Pobierz odrzucone", droppedPrefix: "Spoza listy", expandAll: "Rozwiń wszystko", collapseAll: "Zwiń wszystko", copied: "Skrypt SQL skopiowany do schowka — wklej go w Supabase SQL Editor", copyFail: "Nie udało się automatycznie skopiować skryptu SQL", download: "Pobierz CSV", dropTitle: "Kliknij lub upuść plik", dropSub: ".xlsx, .xls, .csv — kolumny: Panel SN, TPV PN, Brand, Process", empty: "Wgraj plik, aby zobaczyć wynik", none: "Po filtrowaniu nie zostały żadne wiersze", inFile: "W pliku", afterFilters: "Po filtrach", dupes: "Usunięto duplikatów", marked: "Oznaczono jako zbędne", ready: "Do eksportu", markTitle: "Oznacz jako zbędne", readError: "Nie udało się odczytać pliku" }
 };
 const tx = createTranslator(TXT);
 
@@ -42,37 +42,6 @@ const prefixOf = (sn) => LONG_PREFIXES.find((p) => sn.startsWith(p)) || sn.slice
 const groupKey = (r) => prefixOf(String(r.panel_sn).trim().toUpperCase());
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-// SQL для Supabase (копируется в буфер вместе со скачиванием CSV)
-const SQL_SCRIPT = `BEGIN;
-INSERT INTO televisions (panel_sn, tpv_pn, brand)
-SELECT DISTINCT ON (panel_sn) panel_sn, tpv_pn, brand
-FROM televisions_temp
-ON CONFLICT (panel_sn)
-DO UPDATE SET 
-    tpv_pn = EXCLUDED.tpv_pn,
-    brand = EXCLUDED.brand;
-TRUNCATE TABLE televisions_temp;
-COMMIT;`;
-
-// Строгая версия копирования: при отказе браузера сообщает об ошибке (нужно для подсказки «не удалось скопировать»)
-function copyStrict(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    return navigator.clipboard.writeText(text);
-  }
-  // запасной способ, если буфер недоступен
-  return new Promise((resolve, reject) => {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    ok ? resolve() : reject(new Error("copy failed"));
-  });
-}
 
 // Экспорт CSV
 function saveCsv(rows, filename) {
@@ -389,11 +358,10 @@ export function init() {
   dlBtn.addEventListener("click", () => {
     const out = data.filter((r) => !r.excluded);
     if (!out.length) return;
-    saveCsv(out, "supabase_panel_sn_export.csv");
+    saveCsv(out, "panel_sn_export.csv");
 
-    copyStrict(SQL_SCRIPT)
-      .then(() => { noteEl.textContent = tx("copied"); noteEl.classList.remove("ps-note-err"); })
-      .catch(() => { noteEl.textContent = tx("copyFail"); noteEl.classList.add("ps-note-err"); });
+    noteEl.textContent = '';
+    noteEl.classList.remove('ps-note-err');
   });
 
   // Отсеянные по префиксу строки: без номеров на TOV / TBV, SQL в буфер не копируется
