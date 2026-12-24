@@ -86,6 +86,7 @@ const T = {
     noPn: 'PN not found in the database or TRC. Label not printed.',
     trcLogin: 'Log in to TRC in the browser, then try printing again.', trcMissing: 'LCDR–TRC extension is not active on this site. Enable its site access and reload the page.', trcDown: 'The extension is connected, but the TRC lookup timed out. Check the TRC connection and try again.',
     noPrinter: 'Label printing is not available on this page.',
+    accessButton: 'Доступ працівників', accessTitle: 'Доступ працівників', accessPhoto: 'Пошук і завантаження фото', accessLoading: 'Завантаження працівників…', accessNone: 'Немає схвалених працівників.', accessSaved: 'Доступ збережено.', accessSaveError: 'Не вдалося зберегти доступ.', accessLoadError: 'Не вдалося завантажити список працівників.'
     offline: 'No connection. Records are saved on this device and will be sent automatically.', pending: ' Waiting to send: ', sent: 'Sent: ', labelsLeft: 'Connection restored, records sent. Labels were NOT printed for:\n', sendErr: ' Send error: ', baseInfo: 'PN base on this device: ', baseRows: ' rows, updated ', baseLoading: 'not loaded yet'
   },
   uk: {
@@ -96,6 +97,7 @@ const T = {
     noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
     trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcMissing: 'Розширення LCDR–TRC не активне для цього сайту. Дозвольте доступ до сайту в налаштуваннях розширення й оновіть сторінку.', trcDown: 'Розширення підключене, але запит до TRC не завершився вчасно. Перевірте з’єднання з TRC і повторіть спробу.',
     noPrinter: 'Друк етикеток недоступний на цій сторінці.',
+    accessButton: 'Доступ працівників', accessTitle: 'Доступ працівників', accessPhoto: 'Пошук і завантаження фото', accessLoading: 'Завантаження працівників…', accessNone: 'Немає схвалених працівників.', accessSaved: 'Доступ збережено.', accessSaveError: 'Не вдалося зберегти доступ.', accessLoadError: 'Не вдалося завантажити список працівників.'
     offline: 'Немає зв\'язку з базою. Записи збережено на цьому пристрої й відправляться самі.', pending: ' Чекають відправки: ', sent: 'Відправлено: ', labelsLeft: 'Зв\'язок відновлено, записи відправлено. Етикетки НЕ надруковано для:\n', sendErr: ' Помилка відправки: ', baseInfo: 'База PN на пристрої: ', baseRows: ' рядків, оновлена ', baseLoading: 'ще не завантажена'
   },
   pl: {
@@ -106,6 +108,7 @@ const T = {
     noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
     trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcMissing: 'Rozszerzenie LCDR–TRC nie jest aktywne dla tej strony. Zezwól mu na dostęp do strony i odśwież ją.', trcDown: 'Rozszerzenie jest połączone, ale zapytanie do TRC przekroczyło limit czasu. Sprawdź połączenie z TRC i spróbuj ponownie.',
     noPrinter: 'Drukowanie etykiet jest niedostępne na tej stronie.',
+    accessButton: 'Dostęp pracowników', accessTitle: 'Dostęp pracowników', accessPhoto: 'Wyszukiwanie i pobieranie zdjęć', accessLoading: 'Ładowanie pracowników…', accessNone: 'Brak zatwierdzonych pracowników.', accessSaved: 'Dostęp zapisany.', accessSaveError: 'Nie udało się zapisać dostępu.', accessLoadError: 'Nie udało się załadować listy pracowników.'
     offline: 'Brak połączenia z bazą. Wpisy są zapisane na tym urządzeniu i zostaną wysłane automatycznie.', pending: ' Czeka na wysłanie: ', sent: 'Wysłano: ', labelsLeft: 'Połączenie przywrócone, wpisy wysłane. Etykiety NIE zostały wydrukowane dla:\n', sendErr: ' Błąd wysyłania: ', baseInfo: 'Baza PN na urządzeniu: ', baseRows: ' wierszy, zaktualizowana ', baseLoading: 'jeszcze nie wczytana'
   }
 };
@@ -664,6 +667,101 @@ async function submitRecord(sn, status, rawInput) {
   return true;
 }
 
+
+async function initPhotoAccessAdmin() {
+  try {
+    const { data: isAdmin, error: adminError } = await sb().rpc('is_app_admin');
+    if (adminError || !isAdmin || !page) return;
+
+    const head = page.querySelector('.rl-head');
+    if (!head) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'rl-access-btn';
+    button.textContent = tr().accessButton;
+
+    const modal = document.createElement('div');
+    modal.className = 'rl-access-overlay';
+    modal.innerHTML = '<section class="rl-access-box" role="dialog" aria-modal="true"><div class="rl-access-head"><h3 data-access-title></h3><div><button type="button" class="rl-access-refresh" data-access-refresh>↻</button><button type="button" class="rl-access-close" data-access-close>×</button></div></div><div class="rl-access-list" data-access-list></div><p class="rl-access-status" data-access-status role="status"></p></section>';
+    document.body.appendChild(modal);
+
+    const list = modal.querySelector('[data-access-list]');
+    const status = modal.querySelector('[data-access-status]');
+    const load = async () => {
+      list.replaceChildren();
+      status.textContent = tr().accessLoading;
+      const { data, error } = await sb().from('app_access')
+        .select('email,requested_name,enabled,status,can_download_photos')
+        .eq('status', 'approved')
+        .eq('enabled', true)
+        .order('email');
+      if (error) {
+        status.textContent = tr().accessLoadError;
+        return;
+      }
+      if (!data?.length) {
+        status.textContent = tr().accessNone;
+        return;
+      }
+      status.textContent = '';
+      data.forEach((worker) => {
+        const row = document.createElement('label');
+        row.className = 'rl-access-row';
+        const identity = document.createElement('span');
+        identity.className = 'rl-access-identity';
+        const name = document.createElement('b');
+        name.textContent = worker.requested_name || worker.email;
+        const email = document.createElement('small');
+        email.textContent = worker.email;
+        identity.append(name, email);
+        const description = document.createElement('span');
+        description.className = 'rl-access-photo-label';
+        description.textContent = tr().accessPhoto;
+        const toggle = document.createElement('input');
+        toggle.className = 'rl-access-toggle';
+        toggle.type = 'checkbox';
+        toggle.checked = worker.can_download_photos !== false;
+        toggle.setAttribute('aria-label', tr().accessPhoto + ' — ' + worker.email);
+        toggle.addEventListener('change', async () => {
+          const next = toggle.checked;
+          toggle.disabled = true;
+          status.textContent = '';
+          const { error: saveError } = await sb().from('app_access')
+            .update({ can_download_photos: next, updated_at: new Date().toISOString() })
+            .eq('email', worker.email);
+          toggle.disabled = false;
+          if (saveError) {
+            toggle.checked = !next;
+            status.textContent = tr().accessSaveError;
+          } else {
+            status.textContent = tr().accessSaved;
+          }
+        });
+        row.append(identity, description, toggle);
+        list.appendChild(row);
+      });
+    };
+
+    modal.querySelector('[data-access-title]').textContent = tr().accessTitle;
+    modal.querySelector('[data-access-close]').addEventListener('click', () => modal.classList.remove('open'));
+    modal.querySelector('[data-access-refresh]').addEventListener('click', load);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) modal.classList.remove('open');
+    });
+    button.addEventListener('click', () => {
+      modal.classList.add('open');
+      void load();
+    });
+    onLangChange(() => {
+      button.textContent = tr().accessButton;
+      modal.querySelector('[data-access-title]').textContent = tr().accessTitle;
+    });
+    head.appendChild(button);
+  } catch (error) {
+    console.error('Photo access admin failed:', error);
+  }
+}
+
 export function init() {
   page = document.getElementById('secretPage');
   if (!page || !hasSupabase()) return;
@@ -677,7 +775,8 @@ export function init() {
     .join('');
 
   const styleEl = document.createElement('style');
-  styleEl.textContent = LAYOUT_CSS;
+  styleEl.textContent = LAYOUT_CSS + '\n' +
+    '.rl-head{flex-wrap:wrap}.rl-access-btn{margin-left:auto;padding:8px 12px;border:1px solid #475569;border-radius:8px;background:#1f2937;color:#e5e7eb;cursor:pointer}.rl-access-overlay{display:none;position:fixed;inset:0;z-index:12000;place-items:center;padding:16px;background:rgba(0,0,0,.72)}.rl-access-overlay.open{display:grid}.rl-access-box{width:min(620px,100%);max-height:min(80vh,720px);overflow:auto;padding:18px;border:1px solid #475569;border-radius:14px;background:#111827;color:#f8fafc;box-shadow:0 18px 50px #0009}.rl-access-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.rl-access-head h3{margin:0;color:#c4b5fd}.rl-access-head button{min-width:36px;height:36px;margin-left:6px;border:1px solid #475569;border-radius:8px;background:#263449;color:#fff;cursor:pointer}.rl-access-list{display:grid;gap:8px}.rl-access-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,1fr) 48px;align-items:center;gap:12px;padding:10px 12px;border:1px solid #334155;border-radius:10px;background:#1b2636}.rl-access-identity{display:grid;min-width:0;gap:3px}.rl-access-identity b,.rl-access-identity small{overflow-wrap:anywhere}.rl-access-identity small{color:#94a3b8}.rl-access-photo-label{font-size:13px;color:#cbd5e1}.rl-access-toggle{appearance:none;width:44px;height:25px;margin:0;border:1px solid #64748b;border-radius:99px;background:#334155;position:relative;cursor:pointer;transition:background .15s}.rl-access-toggle::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#e2e8f0;transition:transform .15s}.rl-access-toggle:checked{background:#6d28d9;border-color:#8b5cf6}.rl-access-toggle:checked::after{transform:translateX(19px)}.rl-access-toggle:disabled{opacity:.55;cursor:wait}.rl-access-status{min-height:20px;margin:12px 0 0;color:#cbd5e1}@media(max-width:520px){.rl-access-row{grid-template-columns:minmax(0,1fr) 44px}.rl-access-photo-label{grid-column:1}.rl-access-toggle{grid-column:2;grid-row:1/3}}';
   document.head.appendChild(styleEl);
 
   page.innerHTML = `
@@ -836,6 +935,7 @@ export function init() {
 
   restoreRows();
   applyLang();
+  void initPhotoAccessAdmin();
   setTimeout(flushQueue, 2000);
 }
 
