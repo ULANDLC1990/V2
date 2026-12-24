@@ -156,7 +156,7 @@ async function refreshAdminRequests() {
   const body = document.createElement('tbody');
 
   data.forEach((row) => {
-    const tr = document.createElement('tr');
+    const rowEl = document.createElement('tr');
     const name = document.createElement('td');
     name.textContent = row.requested_name || '—';
     const email = document.createElement('td');
@@ -183,8 +183,8 @@ async function refreshAdminRequests() {
     remove.title = remove.disabled ? tr('deleteCurrent') : tr('deleteAccount');
     remove.addEventListener('click', () => deleteAccess(row.email));
     actions.append(approve, reject, remove);
-    tr.append(name, email, status, actions);
-    body.appendChild(tr);
+    rowEl.append(name, email, status, actions);
+    body.appendChild(rowEl);
   });
 
   table.appendChild(body);
