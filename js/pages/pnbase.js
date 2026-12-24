@@ -53,6 +53,9 @@ const CSS = `
 #pnbaseSection .data-table th:nth-child(3), #pnbaseSection .data-table td:nth-child(3) { width:29%; }
 #pnbaseSection .data-table th:nth-child(4), #pnbaseSection .data-table td:nth-child(4) { width:15%; }
 #pnbaseSection .data-table th { background: #F3F4F6; color: #374151; font-weight: 600; }
+#pnbaseSection .pb-pn-lookup { display:flex; gap:6px; min-width:0; }
+#pnbaseSection .pb-pn-lookup input { min-width:0; flex:1; }
+#pnbaseSection .pb-pn-lookup .btn { flex:none; padding:8px 10px; white-space:nowrap; }
 #pnbaseSection .pb-btnrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #pnbaseSection .pb-sync { position: relative; width: 44px; height: 44px; padding: 0; border: none; border-radius: 10px; background: transparent; cursor: pointer; color: #34a853; }
 #pnbaseSection .pb-sync:hover { background: rgba(255,255,255,.08); }
@@ -81,7 +84,7 @@ const SECTION = `
     </div>
     <div class="pb-row">
       <div class="form-group"><label data-i18n="labelData">DATA</label><input type="date" id="pb_addData" class="form-input"></div>
-      <div class="form-group"><label data-i18n="labelPn">PN</label><input type="text" id="pb_addPn" class="form-input code-text" placeholder="203BYQ..."></div>
+      <div class="form-group"><label data-i18n="labelPn">PN</label><div class="pb-pn-lookup"><input type="text" id="pb_addPn" class="form-input code-text" placeholder="203BYQ..."><button class="btn" type="button" data-act="findModels" data-i18n="findModels">Find models</button></div></div>
       <div class="form-group"><label data-i18n="labelLocation">Location</label><input type="text" id="pb_addLocation" class="form-input code-text" placeholder="KUWETA 666"></div>
       <div class="form-group"><label data-i18n="labelInfo">info</label><input type="text" id="pb_addInfo" class="form-input code-text" placeholder="DIFF PLATE 50"></div>
     </div>
@@ -123,9 +126,9 @@ const PAGE_SIZE = 1000;   // Supabase отдаёт максимум 1000 стр�
 const CHUNK = 200;        // сколько id отправляем в одном запросе на правку или удаление
 
 const TR = {
-  en: {addTitle:"Bulk Add",labelPanelPn:"Panel_pn (List, one per line)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Add List",searchTitle:"Search & Edit",searchPlaceholder:"Enter PN or Panel_pn",btnSearch:"Search",editTitle:"Edit Found Rows",editHint:"Leave the field empty if you don't want to change it.",labelNewData:"New Date",labelNewLocation:"New Location",labelNewInfo:"New info",btnUpdate:"Apply Changes",statusRecord:"Saving...",statusSearch:"Searching...",statusUpdate:"Updating...",notFound:"Nothing found.",errEnterPn:"Enter at least one Panel_pn",errEnterQuery:"Enter search query",errFillOne:"Fill out at least one field!",confirmUpdate:c=>`Update ${c} rows?`,confirmYes:"Yes",confirmNo:"Cancel",btnDedupe:"Remove duplicates",noDuplicates:"No duplicates.",statusDedupe:"Deleting...",confirmDedupe:c=>`Delete ${c} duplicates? Only the latest entry by date will be kept.`,err:"Error",printTip:"Print label",pasteNoCol:"Customer Model column not found",pasteAdded:c=>`✅ Panel_pn added: ${c}`,msgAdded:c=>`✅ Added rows: ${c}`,msgUpdated:c=>`✅ Updated rows: ${c}`,msgDeleted:c=>`✅ Deleted rows: ${c}`,errNoAccess:"Nothing was changed. Check the access policies of table pn_base in Supabase.",locTitle:"Location occupancy",locNote:"Bars compare locations with the busiest one",locLoading:"Loading locations...",locEmpty:"No locations found.",locError:"Could not load locations.",locParts:"parts",btnBrak:"Set Brak for this PN",msgBrak:"Set Brak for matching PN rows. Previous locations were saved.",brakOnlyPn:"Search by an exact PN to mark its rows Brak.",confirmBrak:c=>`Set Location to Brak for ${c} rows with this PN?`,locWas:" · previous location: "},
-  uk: {addTitle:"Масове додавання",labelPanelPn:"Panel_pn (Список з нового рядка)",labelData:"Дата",labelPn:"PN",labelLocation:"Локація",labelInfo:"Опис",btnAdd:"+ Додати список",searchTitle:"Пошук та Редагування",searchPlaceholder:"Введіть PN або Panel_pn",btnSearch:"Знайти",editTitle:"Змінити знайдені рядки",editHint:"Залиште поле порожнім, якщо не хочете його змінювати.",labelNewData:"Нова Дата",labelNewLocation:"Нова локація",labelNewInfo:"Новий опис",btnUpdate:"Застосувати зміни",statusRecord:"Запис...",statusSearch:"Пошук...",statusUpdate:"Оновлення...",notFound:"Нічого не знайдено.",errEnterPn:"Введіть хоча б один Panel_pn",errEnterQuery:"Введіть запит",errFillOne:"Заповніть хоча б одне поле!",confirmUpdate:c=>`Оновити ${c} рядків?`,confirmYes:"Так",confirmNo:"Скасувати",btnDedupe:"Видалити дублікати",noDuplicates:"Дублікатів немає.",statusDedupe:"Видалення...",confirmDedupe:c=>`Видалити ${c} дублікатів? Залишиться лише останній запис за датою.`,err:"Помилка",printTip:"Друк етикетки",pasteNoCol:"Колонку Customer Model не знайдено",pasteAdded:c=>`✅ Додано Panel_pn: ${c}`,msgAdded:c=>`✅ Додано рядків: ${c}`,msgUpdated:c=>`✅ Оновлено рядків: ${c}`,msgDeleted:c=>`✅ Видалено рядків: ${c}`,errNoAccess:"Нічого не змінено. Перевірте політики доступу таблиці pn_base у Supabase.",locTitle:"Заповненість локацій",locNote:"Стовпчики порівнюють локації з найбільш завантаженою",locLoading:"Завантаження локацій...",locEmpty:"Локацій не знайдено.",locError:"Не вдалося завантажити локації.",locParts:"частин",btnBrak:"Встановити Brak для PN",msgBrak:"Для рядків із цим PN встановлено Brak. Попередні локації збережено.",brakOnlyPn:"Для позначення введіть точний PN і виконайте пошук.",confirmBrak:c=>`Встановити Brak для ${c} рядків із цим PN?`,locWas:" · раніше: "},
-  pl: {addTitle:"Masowe dodawanie",labelPanelPn:"Panel_pn (Lista z nowej linii)",labelData:"Data",labelPn:"PN",labelLocation:"Lokalizacja",labelInfo:"Opis",btnAdd:"+ Dodaj listę",searchTitle:"Wyszukiwanie i Edycja",searchPlaceholder:"Wpisz PN lub Panel_pn",btnSearch:"Szukaj",editTitle:"Edytuj znalezione wiersze",editHint:"Pozostaw pole puste, jeśli chcesz je pominąć.",labelNewData:"Nowa Data",labelNewLocation:"Nowa lokalizacja",labelNewInfo:"Nowy opis",btnUpdate:"Zastosuj zmiany",statusRecord:"Zapisywanie...",statusSearch:"Szukanie...",statusUpdate:"Aktualizacja...",notFound:"Nic nie znaleziono.",errEnterPn:"Wprowadź co najmniej jeden Panel_pn",errEnterQuery:"Wprowadź zapytanie",errFillOne:"Wypełnij co najmniej jedno pole!",confirmUpdate:c=>`Zaktualizować ${c} wierszy?`,confirmYes:"Tak",confirmNo:"Anuluj",btnDedupe:"Usuń duplikaty",noDuplicates:"Brak duplikatów.",statusDedupe:"Usuwanie...",confirmDedupe:c=>`Usunąć ${c} duplikatów? Zostanie tylko najnowszy wpis wg daty.`,err:"Błąd",printTip:"Drukuj etykietę",pasteNoCol:"Nie znaleziono kolumny Customer Model",pasteAdded:c=>`✅ Dodano Panel_pn: ${c}`,msgAdded:c=>`✅ Dodano wierszy: ${c}`,msgUpdated:c=>`✅ Zaktualizowano wierszy: ${c}`,msgDeleted:c=>`✅ Usunięto wierszy: ${c}`,errNoAccess:"Nic nie zmieniono. Sprawdź polityki dostępu tabeli pn_base w Supabase.",locTitle:"Zajętość lokalizacji",locNote:"Słupki porównują lokalizacje z najbardziej zajętą",locLoading:"Ładowanie lokalizacji...",locEmpty:"Nie znaleziono lokalizacji.",locError:"Nie udało się załadować lokalizacji.",locParts:"części",btnBrak:"Ustaw Brak dla PN",msgBrak:"Dla wierszy z tym PN ustawiono Brak. Poprzednie lokalizacje zapisano.",brakOnlyPn:"Aby oznaczyć części, wyszukaj dokładny PN.",confirmBrak:c=>`Ustawić Brak dla ${c} wierszy z tym PN?`,locWas:" · poprzednio: "}
+  en: {addTitle:"Bulk Add",labelPanelPn:"Panel_pn (List, one per line)",labelData:"DATA",labelPn:"PN",findModels:"Find models",statusModels:"Searching CSGSP...",modelsFound:c=>`✅ Models found: ${c}. Review them and choose a location.`,errLookupPn:"Enter a PN first.",errExtension:"LCDR extension is unavailable. Reload it in Chrome and try again.",errCsgsp:"Open CSGSP and leave Search SBOM by part number open.",errNoModels:"No Customer Model rows found for this PN.",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Add List",searchTitle:"Search & Edit",searchPlaceholder:"Enter PN or Panel_pn",btnSearch:"Search",editTitle:"Edit Found Rows",editHint:"Leave the field empty if you don't want to change it.",labelNewData:"New Date",labelNewLocation:"New Location",labelNewInfo:"New info",btnUpdate:"Apply Changes",statusRecord:"Saving...",statusSearch:"Searching...",statusUpdate:"Updating...",notFound:"Nothing found.",errEnterPn:"Enter at least one Panel_pn",errEnterQuery:"Enter search query",errFillOne:"Fill out at least one field!",confirmUpdate:c=>`Update ${c} rows?`,confirmYes:"Yes",confirmNo:"Cancel",btnDedupe:"Remove duplicates",noDuplicates:"No duplicates.",statusDedupe:"Deleting...",confirmDedupe:c=>`Delete ${c} duplicates? Only the latest entry by date will be kept.`,err:"Error",printTip:"Print label",pasteNoCol:"Customer Model column not found",pasteAdded:c=>`✅ Panel_pn added: ${c}`,msgAdded:c=>`✅ Added rows: ${c}`,msgUpdated:c=>`✅ Updated rows: ${c}`,msgDeleted:c=>`✅ Deleted rows: ${c}`,errNoAccess:"Nothing was changed. Check the access policies of table pn_base in Supabase.",locTitle:"Location occupancy",locNote:"Bars compare locations with the busiest one",locLoading:"Loading locations...",locEmpty:"No locations found.",locError:"Could not load locations.",locParts:"parts",btnBrak:"Set Brak for this PN",msgBrak:"Set Brak for matching PN rows. Previous locations were saved.",brakOnlyPn:"Search by an exact PN to mark its rows Brak.",confirmBrak:c=>`Set Location to Brak for ${c} rows with this PN?`,locWas:" · previous location: "},
+  uk: {addTitle:"Масове додавання",labelPanelPn:"Panel_pn (Список з нового рядка)",labelData:"Дата",labelPn:"PN",findModels:"Знайти моделі",statusModels:"Шукаємо в CSGSP...",modelsFound:c=>`✅ Знайдено моделей: ${c}. Перевір список і вибери локацію.`,errLookupPn:"Спочатку введи PN.",errExtension:"Розширення LCDR недоступне. Перезавантаж його в Chrome і спробуй знову.",errCsgsp:"Відкрий CSGSP і залиш відкритою вкладку Search SBOM by part number.",errNoModels:"Для цього PN не знайдено Customer Model.",labelLocation:"Локація",labelInfo:"Опис",btnAdd:"+ Додати список",searchTitle:"Пошук та Редагування",searchPlaceholder:"Введіть PN або Panel_pn",btnSearch:"Знайти",editTitle:"Змінити знайдені рядки",editHint:"Залиште поле порожнім, якщо не хочете його змінювати.",labelNewData:"Нова Дата",labelNewLocation:"Нова локація",labelNewInfo:"Новий опис",btnUpdate:"Застосувати зміни",statusRecord:"Запис...",statusSearch:"Пошук...",statusUpdate:"Оновлення...",notFound:"Нічого не знайдено.",errEnterPn:"Введіть хоча б один Panel_pn",errEnterQuery:"Введіть запит",errFillOne:"Заповніть хоча б одне поле!",confirmUpdate:c=>`Оновити ${c} рядків?`,confirmYes:"Так",confirmNo:"Скасувати",btnDedupe:"Видалити дублікати",noDuplicates:"Дублікатів немає.",statusDedupe:"Видалення...",confirmDedupe:c=>`Видалити ${c} дублікатів? Залишиться лише останній запис за датою.`,err:"Помилка",printTip:"Друк етикетки",pasteNoCol:"Колонку Customer Model не знайдено",pasteAdded:c=>`✅ Додано Panel_pn: ${c}`,msgAdded:c=>`✅ Додано рядків: ${c}`,msgUpdated:c=>`✅ Оновлено рядків: ${c}`,msgDeleted:c=>`✅ Видалено рядків: ${c}`,errNoAccess:"Нічого не змінено. Перевірте політики доступу таблиці pn_base у Supabase.",locTitle:"Заповненість локацій",locNote:"Стовпчики порівнюють локації з найбільш завантаженою",locLoading:"Завантаження локацій...",locEmpty:"Локацій не знайдено.",locError:"Не вдалося завантажити локації.",locParts:"частин",btnBrak:"Встановити Brak для PN",msgBrak:"Для рядків із цим PN встановлено Brak. Попередні локації збережено.",brakOnlyPn:"Для позначення введіть точний PN і виконайте пошук.",confirmBrak:c=>`Встановити Brak для ${c} рядків із цим PN?`,locWas:" · раніше: "},
+  pl: {addTitle:"Masowe dodawanie",labelPanelPn:"Panel_pn (Lista z nowej linii)",labelData:"Data",labelPn:"PN",findModels:"Znajdź modele",statusModels:"Wyszukiwanie w CSGSP...",modelsFound:c=>`✅ Znaleziono modeli: ${c}. Sprawdź listę i wybierz lokalizację.`,errLookupPn:"Najpierw wpisz PN.",errExtension:"Rozszerzenie LCDR jest niedostępne. Odśwież je w Chrome i spróbuj ponownie.",errCsgsp:"Otwórz CSGSP i pozostaw otwartą kartę Search SBOM by part number.",errNoModels:"Nie znaleziono Customer Model dla tego PN.",labelLocation:"Lokalizacja",labelInfo:"Opis",btnAdd:"+ Dodaj listę",searchTitle:"Wyszukiwanie i Edycja",searchPlaceholder:"Wpisz PN lub Panel_pn",btnSearch:"Szukaj",editTitle:"Edytuj znalezione wiersze",editHint:"Pozostaw pole puste, jeśli chcesz je pominąć.",labelNewData:"Nowa Data",labelNewLocation:"Nowa lokalizacja",labelNewInfo:"Nowy opis",btnUpdate:"Zastosuj zmiany",statusRecord:"Zapisywanie...",statusSearch:"Szukanie...",statusUpdate:"Aktualizacja...",notFound:"Nic nie znaleziono.",errEnterPn:"Wprowadź co najmniej jeden Panel_pn",errEnterQuery:"Wprowadź zapytanie",errFillOne:"Wypełnij co najmniej jedno pole!",confirmUpdate:c=>`Zaktualizować ${c} wierszy?`,confirmYes:"Tak",confirmNo:"Anuluj",btnDedupe:"Usuń duplikaty",noDuplicates:"Brak duplikatów.",statusDedupe:"Usuwanie...",confirmDedupe:c=>`Usunąć ${c} duplikatów? Zostanie tylko najnowszy wpis wg daty.`,err:"Błąd",printTip:"Drukuj etykietę",pasteNoCol:"Nie znaleziono kolumny Customer Model",pasteAdded:c=>`✅ Dodano Panel_pn: ${c}`,msgAdded:c=>`✅ Dodano wierszy: ${c}`,msgUpdated:c=>`✅ Zaktualizowano wierszy: ${c}`,msgDeleted:c=>`✅ Usunięto wierszy: ${c}`,errNoAccess:"Nic nie zmieniono. Sprawdź polityki dostępu tabeli pn_base w Supabase.",locTitle:"Zajętość lokalizacji",locNote:"Słupki porównują lokalizacje z najbardziej zajętą",locLoading:"Ładowanie lokalizacji...",locEmpty:"Nie znaleziono lokalizacji.",locError:"Nie udało się załadować lokalizacji.",locParts:"części",btnBrak:"Ustaw Brak dla PN",msgBrak:"Dla wierszy z tym PN ustawiono Brak. Poprzednie lokalizacje zapisano.",brakOnlyPn:"Aby oznaczyć części, wyszukaj dokładny PN.",confirmBrak:c=>`Ustawić Brak dla ${c} wierszy z tym PN?`,locWas:" · poprzednio: "}
 };
 
 const SYNC_TR = {
@@ -138,6 +141,52 @@ Object.keys(SYNC_TR).forEach((l) => Object.assign(TR[l], SYNC_TR[l]));
 const T = () => pick(TR);
 const $ = (id) => document.getElementById(id);
 const showToast = (m) => alert(m);
+
+let sbomRequestId = 0;
+function requestCustomerModels(pn) {
+  return new Promise((resolve) => {
+    const id = 'sbom-' + Date.now() + '-' + (++sbomRequestId);
+    const timer = setTimeout(() => {
+      window.removeEventListener('message', onAnswer);
+      resolve({ error: 'DOWN' });
+    }, 30000);
+    function onAnswer(event) {
+      if (event.source !== window || event.origin !== location.origin ||
+          event.data?.type !== 'LCDR_SBOM_ANSWER' || event.data.id !== id) return;
+      clearTimeout(timer);
+      window.removeEventListener('message', onAnswer);
+      resolve(event.data);
+    }
+    window.addEventListener('message', onAnswer);
+    window.postMessage({ type: 'LCDR_SBOM_ASK', id, pn }, location.origin);
+  });
+}
+
+async function findCustomerModels() {
+  const button = document.querySelector('#pnbaseSection [data-act="findModels"]');
+  const pn = $('pb_addPn').value.trim().toUpperCase();
+  if (!pn) { $('pb_addStatus').textContent = T().errLookupPn; return; }
+  button.disabled = true;
+  $('pb_addStatus').textContent = T().statusModels;
+  try {
+    const result = await requestCustomerModels(pn);
+    if (result.error) {
+      const key = result.error === 'NOGSP' || result.error === 'PAGE' ? 'errCsgsp'
+        : result.error === 'NOTFOUND' ? 'errNoModels' : 'errExtension';
+      $('pb_addStatus').textContent = T()[key];
+      return;
+    }
+    const models = [...new Set((result.models || []).map(x => String(x).trim().toUpperCase()).filter(Boolean))];
+    if (!models.length) { $('pb_addStatus').textContent = T().errNoModels; return; }
+    $('pb_panelPn').value = models.join('\n');
+    $('pb_addPn').value = String(result.pn || pn).trim().toUpperCase();
+    $('pb_addStatus').textContent = T().modelsFound(models.length);
+  } catch (error) {
+    $('pb_addStatus').textContent = T().errExtension;
+  } finally {
+    button.disabled = false;
+  }
+}
 let results = [];
 
 const fmtDate = (v) => { if (!v) return ''; const s = String(v), m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}.${m[2]}.${m[1]}` : s; };
@@ -520,7 +569,7 @@ async function sync() {
   }
 }
 
-const ACTIONS = { addBulk, search, update, dedupe, sync, markBrak };
+const ACTIONS = { addBulk, search, update, dedupe, sync, markBrak, findModels: findCustomerModels };
 
 export function init() {
   const page = document.getElementById('pnbasePage');
