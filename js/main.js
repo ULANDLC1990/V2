@@ -13,7 +13,7 @@ import * as pnbase from './pages/pnbase.js';
 import * as special from './pages/special.js';
 import * as live from './pages/livedata.js';
 import * as repairlog from './pages/repairlog.js';
-import * as photo from './pages/photo.js?v=photo-fix-2';
+import * as photo from './pages/photo.js?v=photo-mobile-camera-1';
 
 import * as manual from './features/manual.js';
 import * as collapse from './features/collapse.js';
