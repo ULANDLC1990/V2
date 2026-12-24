@@ -13,23 +13,23 @@ const CSS = `
 #pnbaseSection .pb-location-card { min-width:0; max-height:min(72vh,760px); overflow:auto; background:#0b111b; border:1px solid #263241; border-radius:12px; padding:12px; color:#d5dde7; box-sizing:border-box; }
 #pnbaseSection .pb-location-title { margin:0 0 4px; font-size:16px; }
 #pnbaseSection .pb-location-note { color:#aab7c8; font-size:12px; margin:0; }
-#pnbaseSection .pb-workspace { display:grid; grid-template-columns:minmax(230px,1fr) minmax(380px,2fr) minmax(230px,1fr); gap:12px; align-items:start; }
+#pnbaseSection .pb-workspace { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,2fr) minmax(0,.9fr); gap:12px; align-items:start; }
 #pnbaseSection .pb-location-column { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px; min-width:0; }
 #pnbaseSection .pb-work-column { display:flex; flex-direction:column; gap:12px; min-width:0; }
 #pnbaseSection .pb-location-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; min-height:46px; background:#0e1520; border:1px solid #202b39; border-radius:9px; }
 #pnbaseSection .pb-location-row { cursor:pointer; }
 #pnbaseSection .pb-location-row:hover, #pnbaseSection .pb-location-row:focus-visible { border-color:#4f46e5; background:#151e2b; outline:none; }
-#pnbaseSection .pb-location-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:700; color:#f1f5f9; }
+#pnbaseSection .pb-location-name { min-width:0; overflow-wrap:anywhere; white-space:normal; font-size:12px; font-weight:700; color:#f1f5f9; }
 #pnbaseSection .pb-location-count { color:#cbd5e1; font-size:11px; }
 #pnbaseSection .pb-location-bars { display:flex; align-items:end; gap:3px; height:18px; flex:none; }
 #pnbaseSection .pb-location-bars i { display:block; width:5px; background:#202936; border-radius:2px 2px 0 0; }
 #pnbaseSection .pb-location-bars i:nth-child(1){height:5px} #pnbaseSection .pb-location-bars i:nth-child(2){height:8px} #pnbaseSection .pb-location-bars i:nth-child(3){height:11px} #pnbaseSection .pb-location-bars i:nth-child(4){height:14px} #pnbaseSection .pb-location-bars i:nth-child(5){height:17px}
 #pnbaseSection .pb-location-bars i.on:nth-child(1){background:#159447} #pnbaseSection .pb-location-bars i.on:nth-child(2){background:#6f9d14} #pnbaseSection .pb-location-bars i.on:nth-child(3){background:#a78c0a} #pnbaseSection .pb-location-bars i.on:nth-child(4){background:#c66c12} #pnbaseSection .pb-location-bars i.on:nth-child(5){background:#b8372c}
-@media(max-width:980px){#pnbaseSection .pb-workspace{grid-template-columns:minmax(190px,.9fr) minmax(330px,1.8fr) minmax(190px,.9fr);gap:8px} #pnbaseSection .pb-location-card{padding:8px}}
-@media(max-width:720px){#pnbaseSection .pb-workspace{display:flex;flex-direction:column} #pnbaseSection .pb-work-column{order:0;width:100%} #pnbaseSection .pb-location-card{order:1;width:100%;max-height:none} #pnbaseSection .pb-location-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}}
-@media(max-width:420px){#pnbaseSection .pb-location-row{padding:7px;}}
+@media(max-width:1100px){#pnbaseSection .pb-workspace{display:flex;flex-direction:column;gap:12px} #pnbaseSection .pb-work-column{order:0;width:100%} #pnbaseSection .pb-location-card{order:1;width:100%;max-height:320px;padding:8px} #pnbaseSection .pb-location-column{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}}
+@media(max-width:560px){#pnbaseSection .pb-row .form-group{flex-basis:100%} #pnbaseSection .pb-location-card{max-height:280px} #pnbaseSection .pb-location-column{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){#pnbaseSection .pb-location-row{padding:7px;} #pnbaseSection .data-table{min-width:700px}}
 #pnbaseSection .pb-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
-#pnbaseSection .pb-row .form-group { flex: 1; min-width: 150px; }
+#pnbaseSection .pb-row .form-group { flex: 1 1 150px; min-width: min(150px, 100%); }
 #pnbaseSection .manual-input-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 10px; }
 #pnbaseSection .code-text { font-family: Consolas, 'Courier New', monospace; }
 #pnbaseSection .pb-status { font-size: 12px; font-weight: 600; color: #2563EB; margin-top: 8px; }
@@ -42,7 +42,10 @@ const CSS = `
 #pnbaseSection .pb-mark-brak:disabled { opacity:.65; cursor:default; }
 #pnbaseSection .pb-print { background: none; border: none; cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; }
 #pnbaseSection .pb-print:hover { background: #E5E7EB; }
-#pnbaseSection .data-table { border-collapse: collapse; width: 100%; font-size: 13px; color: #111827; }
+#pnbaseSection .pb-actions-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
+#pnbaseSection .pb-results-scroll { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
+#pnbaseSection .data-table { border-collapse: collapse; width: 100%; min-width: 760px; table-layout:auto; font-size: 13px; color: #111827; }
+#pnbaseSection .data-table th, #pnbaseSection .data-table td { overflow-wrap:anywhere; white-space:normal; }
 #pnbaseSection .data-table th, #pnbaseSection .data-table td { padding: 8px 12px; border-bottom: 1px solid #E5E7EB; text-align: left; }
 #pnbaseSection .data-table th { background: #F3F4F6; color: #374151; font-weight: 600; }
 #pnbaseSection .pb-btnrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -101,8 +104,8 @@ const SECTION = `
       </div>
       <button class="btn btn-brand" data-act="update" data-i18n="btnUpdate">Apply Changes</button>
     </div>
-    <button class="btn pb-red" id="pb_dedupeBtn" style="display: none; margin-bottom: 10px;" data-act="dedupe" data-i18n="btnDedupe">Remove duplicates</button>
-    <div style="overflow-x: auto;"><div id="pb_results"></div></div>
+    <div class="pb-actions-row" id="pb_actions" style="display:none;"><button class="btn pb-red" id="pb_dedupeBtn" type="button" data-act="dedupe" data-i18n="btnDedupe">Remove duplicates</button><button class="btn pb-red" id="pb_brakBtn" type="button" data-act="markBrak" data-i18n="btnBrak" style="display:none;">Brak</button></div>
+    <div class="pb-results-scroll"><div id="pb_results"></div></div>
     </div>
     </div>
     <aside class="pb-location-card" aria-label="Standard locations"><div class="pb-location-column" id="pbLocationRight" aria-live="polite"></div></aside>
@@ -115,9 +118,9 @@ const PAGE_SIZE = 1000;   // Supabase отдаёт максимум 1000 стр�
 const CHUNK = 200;        // сколько id отправляем в одном запросе на правку или удаление
 
 const TR = {
-  en: {addTitle:"Bulk Add",labelPanelPn:"Panel_pn (List, one per line)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Add List",searchTitle:"Search & Edit",searchPlaceholder:"Enter PN or Panel_pn",btnSearch:"Search",editTitle:"Edit Found Rows",editHint:"Leave the field empty if you don't want to change it.",labelNewData:"New Date",labelNewLocation:"New Location",labelNewInfo:"New info",btnUpdate:"Apply Changes",statusRecord:"Saving...",statusSearch:"Searching...",statusUpdate:"Updating...",notFound:"Nothing found.",errEnterPn:"Enter at least one Panel_pn",errEnterQuery:"Enter search query",errFillOne:"Fill out at least one field!",confirmUpdate:c=>`Update ${c} rows?`,confirmYes:"Yes",confirmNo:"Cancel",btnDedupe:"Remove duplicates",noDuplicates:"No duplicates.",statusDedupe:"Deleting...",confirmDedupe:c=>`Delete ${c} duplicates? Only the latest entry by date will be kept.`,err:"Error",printTip:"Print label",pasteNoCol:"Customer Model column not found",pasteAdded:c=>`✅ Panel_pn added: ${c}`,msgAdded:c=>`✅ Added rows: ${c}`,msgUpdated:c=>`✅ Updated rows: ${c}`,msgDeleted:c=>`✅ Deleted rows: ${c}`,errNoAccess:"Nothing was changed. Check the access policies of table pn_base in Supabase.",locTitle:"Location occupancy",locNote:"Bars compare locations with the busiest one",locLoading:"Loading locations...",locEmpty:"No locations found.",locError:"Could not load locations.",locParts:"parts",markBrak:"Brak",msgBrak:"Location set to Brak. Previous location saved.",locWas:" · previous location: "},
-  uk: {addTitle:"Масове додавання",labelPanelPn:"Panel_pn (Список з нового рядка)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Додати список",searchTitle:"Пошук та Редагування",searchPlaceholder:"Введіть PN або Panel_pn",btnSearch:"Знайти",editTitle:"Змінити знайдені рядки",editHint:"Залиште поле порожнім, якщо не хочете його змінювати.",labelNewData:"Нова Дата",labelNewLocation:"Нова Локація",labelNewInfo:"Нове info",btnUpdate:"Застосувати зміни",statusRecord:"Запис...",statusSearch:"Пошук...",statusUpdate:"Оновлення...",notFound:"Нічого не знайдено.",errEnterPn:"Введіть хоча б один Panel_pn",errEnterQuery:"Введіть запит",errFillOne:"Заповніть хоча б одне поле!",confirmUpdate:c=>`Оновити ${c} рядків?`,confirmYes:"Так",confirmNo:"Скасувати",btnDedupe:"Видалити дублікати",noDuplicates:"Дублікатів немає.",statusDedupe:"Видалення...",confirmDedupe:c=>`Видалити ${c} дублікатів? Залишиться лише останній запис за датою.`,err:"Помилка",printTip:"Друк етикетки",pasteNoCol:"Колонку Customer Model не знайдено",pasteAdded:c=>`✅ Додано Panel_pn: ${c}`,msgAdded:c=>`✅ Додано рядків: ${c}`,msgUpdated:c=>`✅ Оновлено рядків: ${c}`,msgDeleted:c=>`✅ Видалено рядків: ${c}`,errNoAccess:"Нічого не змінено. Перевірте політики доступу таблиці pn_base у Supabase.",locTitle:"Заповненість локацій",locNote:"Стовпчики порівнюють локації з найбільш завантаженою",locLoading:"Завантаження локацій...",locEmpty:"Локацій не знайдено.",locError:"Не вдалося завантажити локації.",locParts:"частин",markBrak:"Brak",msgBrak:"Локацію встановлено Brak. Попередню локацію збережено.",locWas:" · раніше: "},
-  pl: {addTitle:"Masowe dodawanie",labelPanelPn:"Panel_pn (Lista z nowej linii)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Dodaj listę",searchTitle:"Wyszukiwanie i Edycja",searchPlaceholder:"Wpisz PN lub Panel_pn",btnSearch:"Szukaj",editTitle:"Edytuj znalezione wiersze",editHint:"Pozostaw pole puste, jeśli chcesz je pominąć.",labelNewData:"Nowa Data",labelNewLocation:"Nowa Lokalizacja",labelNewInfo:"Nowe info",btnUpdate:"Zastosuj zmiany",statusRecord:"Zapisywanie...",statusSearch:"Szukanie...",statusUpdate:"Aktualizacja...",notFound:"Nic nie znaleziono.",errEnterPn:"Wprowadź co najmniej jeden Panel_pn",errEnterQuery:"Wprowadź zapytanie",errFillOne:"Wypełnij co najmniej jedno pole!",confirmUpdate:c=>`Zaktualizować ${c} wierszy?`,confirmYes:"Tak",confirmNo:"Anuluj",btnDedupe:"Usuń duplikaty",noDuplicates:"Brak duplikatów.",statusDedupe:"Usuwanie...",confirmDedupe:c=>`Usunąć ${c} duplikatów? Zostanie tylko najnowszy wpis wg daty.`,err:"Błąd",printTip:"Drukuj etykietę",pasteNoCol:"Nie znaleziono kolumny Customer Model",pasteAdded:c=>`✅ Dodano Panel_pn: ${c}`,msgAdded:c=>`✅ Dodano wierszy: ${c}`,msgUpdated:c=>`✅ Zaktualizowano wierszy: ${c}`,msgDeleted:c=>`✅ Usunięto wierszy: ${c}`,errNoAccess:"Nic nie zmieniono. Sprawdź polityki dostępu tabeli pn_base w Supabase.",locTitle:"Zajętość lokalizacji",locNote:"Słupki porównują lokalizacje z najbardziej zajętą",locLoading:"Ładowanie lokalizacji...",locEmpty:"Nie znaleziono lokalizacji.",locError:"Nie udało się załadować lokalizacji.",locParts:"części",markBrak:"Brak",msgBrak:"Lokalizację ustawiono na Brak. Poprzednia lokalizacja została zapisana.",locWas:" · poprzednio: "}
+  en: {addTitle:"Bulk Add",labelPanelPn:"Panel_pn (List, one per line)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Add List",searchTitle:"Search & Edit",searchPlaceholder:"Enter PN or Panel_pn",btnSearch:"Search",editTitle:"Edit Found Rows",editHint:"Leave the field empty if you don't want to change it.",labelNewData:"New Date",labelNewLocation:"New Location",labelNewInfo:"New info",btnUpdate:"Apply Changes",statusRecord:"Saving...",statusSearch:"Searching...",statusUpdate:"Updating...",notFound:"Nothing found.",errEnterPn:"Enter at least one Panel_pn",errEnterQuery:"Enter search query",errFillOne:"Fill out at least one field!",confirmUpdate:c=>`Update ${c} rows?`,confirmYes:"Yes",confirmNo:"Cancel",btnDedupe:"Remove duplicates",noDuplicates:"No duplicates.",statusDedupe:"Deleting...",confirmDedupe:c=>`Delete ${c} duplicates? Only the latest entry by date will be kept.`,err:"Error",printTip:"Print label",pasteNoCol:"Customer Model column not found",pasteAdded:c=>`✅ Panel_pn added: ${c}`,msgAdded:c=>`✅ Added rows: ${c}`,msgUpdated:c=>`✅ Updated rows: ${c}`,msgDeleted:c=>`✅ Deleted rows: ${c}`,errNoAccess:"Nothing was changed. Check the access policies of table pn_base in Supabase.",locTitle:"Location occupancy",locNote:"Bars compare locations with the busiest one",locLoading:"Loading locations...",locEmpty:"No locations found.",locError:"Could not load locations.",locParts:"parts",btnBrak:"Set Brak for this PN",msgBrak:"Set Brak for matching PN rows. Previous locations were saved.",brakOnlyPn:"Search by an exact PN to mark its rows Brak.",confirmBrak:c=>`Set Location to Brak for ${c} rows with this PN?`,locWas:" · previous location: "},
+  uk: {addTitle:"Масове додавання",labelPanelPn:"Panel_pn (Список з нового рядка)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Додати список",searchTitle:"Пошук та Редагування",searchPlaceholder:"Введіть PN або Panel_pn",btnSearch:"Знайти",editTitle:"Змінити знайдені рядки",editHint:"Залиште поле порожнім, якщо не хочете його змінювати.",labelNewData:"Нова Дата",labelNewLocation:"Нова Локація",labelNewInfo:"Нове info",btnUpdate:"Застосувати зміни",statusRecord:"Запис...",statusSearch:"Пошук...",statusUpdate:"Оновлення...",notFound:"Нічого не знайдено.",errEnterPn:"Введіть хоча б один Panel_pn",errEnterQuery:"Введіть запит",errFillOne:"Заповніть хоча б одне поле!",confirmUpdate:c=>`Оновити ${c} рядків?`,confirmYes:"Так",confirmNo:"Скасувати",btnDedupe:"Видалити дублікати",noDuplicates:"Дублікатів немає.",statusDedupe:"Видалення...",confirmDedupe:c=>`Видалити ${c} дублікатів? Залишиться лише останній запис за датою.`,err:"Помилка",printTip:"Друк етикетки",pasteNoCol:"Колонку Customer Model не знайдено",pasteAdded:c=>`✅ Додано Panel_pn: ${c}`,msgAdded:c=>`✅ Додано рядків: ${c}`,msgUpdated:c=>`✅ Оновлено рядків: ${c}`,msgDeleted:c=>`✅ Видалено рядків: ${c}`,errNoAccess:"Нічого не змінено. Перевірте політики доступу таблиці pn_base у Supabase.",locTitle:"Заповненість локацій",locNote:"Стовпчики порівнюють локації з найбільш завантаженою",locLoading:"Завантаження локацій...",locEmpty:"Локацій не знайдено.",locError:"Не вдалося завантажити локації.",locParts:"частин",btnBrak:"Встановити Brak для PN",msgBrak:"Для рядків із цим PN встановлено Brak. Попередні локації збережено.",brakOnlyPn:"Для позначення введіть точний PN і виконайте пошук.",confirmBrak:c=>`Встановити Brak для ${c} рядків із цим PN?`,locWas:" · раніше: "},
+  pl: {addTitle:"Masowe dodawanie",labelPanelPn:"Panel_pn (Lista z nowej linii)",labelData:"DATA",labelPn:"PN",labelLocation:"Location",labelInfo:"info",btnAdd:"+ Dodaj listę",searchTitle:"Wyszukiwanie i Edycja",searchPlaceholder:"Wpisz PN lub Panel_pn",btnSearch:"Szukaj",editTitle:"Edytuj znalezione wiersze",editHint:"Pozostaw pole puste, jeśli chcesz je pominąć.",labelNewData:"Nowa Data",labelNewLocation:"Nowa Lokalizacja",labelNewInfo:"Nowe info",btnUpdate:"Zastosuj zmiany",statusRecord:"Zapisywanie...",statusSearch:"Szukanie...",statusUpdate:"Aktualizacja...",notFound:"Nic nie znaleziono.",errEnterPn:"Wprowadź co najmniej jeden Panel_pn",errEnterQuery:"Wprowadź zapytanie",errFillOne:"Wypełnij co najmniej jedno pole!",confirmUpdate:c=>`Zaktualizować ${c} wierszy?`,confirmYes:"Tak",confirmNo:"Anuluj",btnDedupe:"Usuń duplikaty",noDuplicates:"Brak duplikatów.",statusDedupe:"Usuwanie...",confirmDedupe:c=>`Usunąć ${c} duplikatów? Zostanie tylko najnowszy wpis wg daty.`,err:"Błąd",printTip:"Drukuj etykietę",pasteNoCol:"Nie znaleziono kolumny Customer Model",pasteAdded:c=>`✅ Dodano Panel_pn: ${c}`,msgAdded:c=>`✅ Dodano wierszy: ${c}`,msgUpdated:c=>`✅ Zaktualizowano wierszy: ${c}`,msgDeleted:c=>`✅ Usunięto wierszy: ${c}`,errNoAccess:"Nic nie zmieniono. Sprawdź polityki dostępu tabeli pn_base w Supabase.",locTitle:"Zajętość lokalizacji",locNote:"Słupki porównują lokalizacje z najbardziej zajętą",locLoading:"Ładowanie lokalizacji...",locEmpty:"Nie znaleziono lokalizacji.",locError:"Nie udało się załadować lokalizacji.",locParts:"części",btnBrak:"Ustaw Brak dla PN",msgBrak:"Dla wierszy z tym PN ustawiono Brak. Poprzednie lokalizacje zapisano.",brakOnlyPn:"Aby oznaczyć części, wyszukaj dokładny PN.",confirmBrak:c=>`Ustawić Brak dla ${c} wierszy z tym PN?`,locWas:" · poprzednio: "}
 };
 
 const SYNC_TR = {
@@ -350,7 +353,7 @@ async function search() {
   if (!q) return showToast(T().errEnterQuery);
   $('pb_searchStatus').textContent = T().statusSearch;
   $('pb_results').innerHTML = '';
-  $('pb_edit').style.display = 'none'; $('pb_dedupeBtn').style.display = 'none';
+  $('pb_edit').style.display = 'none'; $('pb_actions').style.display = 'none'; $('pb_brakBtn').style.display = 'none';
   try {
     // сначала точное совпадение, если ничего нет, то поиск по части текста
     const pats = pnVariants(q).map(likeEsc);
@@ -367,8 +370,19 @@ async function search() {
   if (results.length) {
     setDefaultDates();
     renderTable(results);
-    $('pb_edit').style.display = 'block'; $('pb_dedupeBtn').style.display = 'inline-flex';
+    $('pb_edit').style.display = 'block'; $('pb_actions').style.display = 'flex'; updateBrakButton();
   } else $('pb_results').innerHTML = `<p class="pb-hint">${T().notFound}</p>`;
+}
+
+function exactPnRows(query) {
+  const variants = new Set(pnVariants(query.trim()).map((value) => String(value).replace(/[\\s-]/g, '').toUpperCase()));
+  return results.filter((row) => variants.has(String(row.pn || '').replace(/[\\s-]/g, '').toUpperCase()));
+}
+
+function updateBrakButton() {
+  const button = $('pb_brakBtn');
+  if (!button) return;
+  button.style.display = exactPnRows($('pb_query').value).length ? 'inline-flex' : 'none';
 }
 
 function renderTable(data) {
@@ -377,25 +391,35 @@ function renderTable(data) {
   data.forEach((r, i) => {
     const isBrak = String(r.location || '').trim().toLowerCase() === 'brak';
     const shownLocation = isBrak && r.previous_location ? String(r.location) + x.locWas + String(r.previous_location) : r.location;
-    h += '<tr><td>' + (i === 0 ? '<button class="pb-print" data-print="0" title="' + esc(x.printTip) + '">🖨️</button>' : '') + '<button class="pb-mark-brak" type="button" data-mark-brak="' + i + '" ' + (isBrak ? 'disabled' : '') + '>' + esc(x.markBrak) + '</button></td><td class="code-text">' + esc(r.panel_pn) + '</td><td>' + esc(r.data) + '</td><td class="code-text">' + esc(r.pn) + '</td><td class="code-text">' + esc(shownLocation) + '</td><td>' + esc(r.info) + '</td></tr>';
+    h += '<tr><td>' + (i === 0 ? '<button class="pb-print" data-print="0" title="' + esc(x.printTip) + '">🖨️</button>' : '') + '</td><td class="code-text">' + esc(r.panel_pn) + '</td><td>' + esc(r.data) + '</td><td class="code-text">' + esc(r.pn) + '</td><td class="code-text">' + esc(shownLocation) + '</td><td>' + esc(r.info) + '</td></tr>';
   });
   $('pb_results').innerHTML = h + '</tbody></table>';
   const b = $('pb_results').querySelector('[data-print]');
   if (b) b.onclick = () => { const r = results[0]; if (r) printLabels(r.data, r.pn, r.location); };
-  $('pb_results').querySelectorAll('[data-mark-brak]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const row = results[Number(button.dataset.markBrak)];
-      if (!row || button.disabled) return;
-      button.disabled = true;
-      const { data: saved, error } = await sb().from(TABLE).update({ location: 'Brak' }).eq('id', row.id).select('id,location,previous_location').maybeSingle();
-      if (error || !saved) { button.disabled = false; return fail(error || new Error(T().errNoAccess)); }
-      row.location = saved.location;
-      row.previous_location = saved.previous_location;
-      renderTable(results);
-      void refreshLocationStats();
-      showToast(T().msgBrak);
-    });
-  });
+}
+
+async function markBrak() {
+  const query = $('pb_query').value.trim();
+  const targetRows = exactPnRows(query);
+  if (!targetRows.length) return showToast(T().brakOnlyPn);
+  if (!(await ask(T().confirmBrak(targetRows.length)))) return;
+  $('pb_searchStatus').textContent = T().statusUpdate;
+  let done = 0;
+  try {
+    for (const part of chunks(targetRows.map((row) => row.id), CHUNK)) {
+      const { data, error } = await sb().from(TABLE).update({ location: 'Brak' }).in('id', part).select('id');
+      if (error) throw error;
+      done += data.length;
+    }
+  } catch (error) {
+    $('pb_searchStatus').textContent = '';
+    return fail(error);
+  }
+  $('pb_searchStatus').textContent = '';
+  if (!done) return showToast(T().errNoAccess);
+  showToast(T().msgBrak);
+  void refreshLocationStats();
+  setTimeout(search, 300);
 }
 async function update() {
   if (!results.length) return;
@@ -491,7 +515,7 @@ async function sync() {
   }
 }
 
-const ACTIONS = { addBulk, search, update, dedupe, sync };
+const ACTIONS = { addBulk, search, update, dedupe, sync, markBrak };
 
 export function init() {
   const page = document.getElementById('pnbasePage');
