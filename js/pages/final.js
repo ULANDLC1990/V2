@@ -61,7 +61,7 @@ function createStation(CFG) {
   const t = createTranslator(I18N);
 
   const CSS = `
-${PAGE} .f-wrap{max-width:1200px;margin:0 auto}
+${PAGE} .f-wrap{width:100%;max-width:none;margin:0}
 ${PAGE} .f-bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
 ${PAGE} .f-group{display:flex;gap:10px;align-items:center}
 ${PAGE} .f-mode{background:#111827;color:#9CA3AF;border:1px solid #374151;border-radius:8px;padding:8px 18px;cursor:pointer;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif}
