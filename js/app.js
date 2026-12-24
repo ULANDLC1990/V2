@@ -19,7 +19,6 @@ export const PAGES = {
   special: { key: 'special',    container: 'specialPage' },
   label:   { key: 'panelLabel', container: 'labelPage' },
   live:    { key: 'statDay',    container: 'livePage', dateTitle: true },
-  stats:   { key: 'stats',      container: 'statsPage' },
   parts:   { key: 'repairBase', container: 'pnbasePage' },
   photo:   { key: 'photo',      container: 'photoPage' },
   panelsn: { key: 'panelsn',    container: 'panelsnPage' },
