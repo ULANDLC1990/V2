@@ -36,42 +36,30 @@
 
     <!-- Верхняя панель -->
     <header class="topbar">
-      <div class="brand"></div>
-      <button class="menu-toggle" id="menuToggle" aria-label="Menu">☰</button>
       <div class="page-title" id="pageTitle"></div>
+      <div class="topbar-tools" id="topbarTools"></div>
     </header>
 
-    <!-- Боковое меню -->
     <aside class="sidebar" id="sidebar">
-      <nav>
-        <div class="nav-group">
-          <button class="nav-item nav-parent">
-            <span class="label" data-i18n="print">Print</span>
-            <span class="arrow">▼</span>
-          </button>
-          <div class="submenu">
-            <a href="#" class="nav-item sub" data-page="special">
-              <span class="label" data-i18n="special">Special Label</span>
-            </a>
-            <a href="#" class="nav-item sub" data-page="label">
-              <span class="label" data-i18n="panelLabel">Panel Label</span>
-            </a>
-            <!-- Скрытая вкладка: появляется по Alt+Q -->
-            <a href="#" class="nav-item sub" id="secretTab" data-page="secret" style="display:none">
-              <span class="label" data-i18n="secret">Repair Log</span>
-            </a>
-          </div>
-        </div>
-
-        <a href="#" class="nav-item" data-page="parts">
+      <nav aria-label="Navigation">
+        <a href="#" class="nav-item" data-page="special" aria-label="Special Label" title="Special Label">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>
+          <span class="label" data-i18n="special">Special Label</span>
+        </a>
+        <a href="#" class="nav-item" data-page="label" aria-label="Panel Label" title="Panel Label">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7M7 17h4"/></svg>
+          <span class="label" data-i18n="panelLabel">Panel Label</span>
+        </a>
+        <a href="#" class="nav-item" data-page="secret" aria-label="Repair Log" title="Repair Log">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5"/></svg>
+          <span class="label" data-i18n="secret">Repair Log</span>
+        </a>
+        <a href="#" class="nav-item" data-page="parts" aria-label="LCD Repair Center Base" title="LCD Repair Center Base">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
           <span class="label" data-i18n="repairBase">LCD Repair Center Base</span>
         </a>
-
-        <a href="#" class="nav-item" data-page="panelsn">
-          <span class="label" data-i18n="panelsn">Filter</span>
-        </a>
-
-        <a href="#" class="nav-item" data-page="photo">
+        <a href="#" class="nav-item" data-page="photo" aria-label="Photo" title="Photo">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
           <span class="label" data-i18n="photo">Photo</span>
         </a>
       </nav>
@@ -89,7 +77,6 @@
       <section class="label-page" id="final2Page" style="display:none"></section>
       <section class="label-page" id="secretPage" style="display:none"></section>
       <section class="label-page" id="photoPage" style="display:none"></section>
-      <section class="label-page" id="panelsnPage" style="display:none"></section>
     </main>
 
   </div>
