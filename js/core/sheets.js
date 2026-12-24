@@ -2,7 +2,6 @@
    Таблица должна быть открыта «всем, у кого есть ссылка» (читатель).
    rows('Имя вкладки', 'ID таблицы (необязательно)', gid (необязательно)) -> массив строк,
    каждая строка — массив значений. Первая строка результата = первая строка вкладки. */
-import { APP_CONFIG } from './config.js';
 import { parseCSV } from './util.js';
 
 export { parseCSV };
@@ -15,7 +14,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // rows('Имя вкладки', 'ID таблицы')            вкладка другой таблицы
 // rows(null, 'ID таблицы', gid)                вкладка другой таблицы по её gid
 export async function rows(sheetName, spreadsheetId, gid) {
-  const id = spreadsheetId || APP_CONFIG.SHEET_ID;
+  const id = spreadsheetId;
+  if (!id) throw new Error('Spreadsheet ID is required');
   const target = (gid !== undefined && gid !== null)
     ? `gid=${encodeURIComponent(gid)}`
     : `sheet=${encodeURIComponent(sheetName)}`;
