@@ -284,22 +284,7 @@ async function refreshPartReports() {
     info.textContent = 'Описание: ' + (report.info || '—');
     const worker = document.createElement('small');
     worker.textContent = 'Сообщил: ' + (report.reported_by_name || report.reported_by_email) + ' (' + report.reported_by_email + ') · ' + new Date(report.created_at).toLocaleString();
-    const reviewed = document.createElement('button');
-    reviewed.type = 'button';
-    reviewed.textContent = 'Отметить проверенным';
-    reviewed.addEventListener('click', async () => {
-      reviewed.disabled = true;
-      const { error: updateError } = await client.from('part_unavailable_reports')
-        .update({ is_reviewed: true, reviewed_at: new Date().toISOString() })
-        .eq('id', report.id);
-      if (updateError) {
-        reviewed.disabled = false;
-        window.alert('Не удалось отметить сообщение: ' + updateError.message);
-        return;
-      }
-      await refreshPartReports();
-    });
-    item.append(title, detail, info, worker, reviewed);
+    item.append(title, detail, info, worker);
     partReportList.appendChild(item);
   });
 }
@@ -381,6 +366,13 @@ function ensurePartReportNotifications() {
       table: 'part_unavailable_reports'
     }, (payload) => {
       showPartReportToast(payload.new || {});
+      void refreshPartReports();
+    })
+    .on('postgres_changes', {
+      event: 'UPDATE',
+      schema: 'public',
+      table: 'part_unavailable_reports'
+    }, () => {
       void refreshPartReports();
     })
     .subscribe((status) => {
