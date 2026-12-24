@@ -114,7 +114,7 @@ function ensureLogoutButton() {
       window.alert('Не удалось выйти: ' + error.message);
     }
   });
-  document.querySelector('.topbar')?.appendChild(button);
+  document.getElementById('topbarTools')?.appendChild(button);
 }
 
 let adminButton = null;
@@ -243,7 +243,7 @@ function ensureAdminPanel() {
     if (event.target === adminDialog) adminDialog.style.display = 'none';
   });
   document.body.appendChild(adminDialog);
-  document.querySelector('.topbar')?.appendChild(adminButton);
+  document.getElementById('topbarTools')?.appendChild(adminButton);
 }
 
 async function showSession(session) {
