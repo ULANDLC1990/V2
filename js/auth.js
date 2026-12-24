@@ -284,7 +284,23 @@ async function refreshPartReports() {
     info.textContent = 'Описание: ' + (report.info || '—');
     const worker = document.createElement('small');
     worker.textContent = 'Сообщил: ' + (report.reported_by_name || report.reported_by_email) + ' (' + report.reported_by_email + ') · ' + new Date(report.created_at).toLocaleString();
-    item.append(title, detail, info, worker);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Удалить';
+    remove.style.cssText = 'display:block;margin-top:8px;background:#b91c1c;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer';
+    remove.addEventListener('click', async () => {
+      remove.disabled = true;
+      const { error: deleteError } = await client.from('part_unavailable_reports')
+        .delete()
+        .eq('id', report.id);
+      if (deleteError) {
+        remove.disabled = false;
+        window.alert('Не удалось удалить сообщение: ' + deleteError.message);
+        return;
+      }
+      await refreshPartReports();
+    });
+    item.append(title, detail, info, worker, remove);
     partReportList.appendChild(item);
   });
 }
