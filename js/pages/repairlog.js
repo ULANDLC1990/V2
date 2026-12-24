@@ -754,7 +754,7 @@ async function initPhotoAccessAdmin() {
       void load();
     });
     document.addEventListener('keydown', (event) => {
-      if (!event.altKey || event.key.toLowerCase() !== 'q' || event.repeat) return;
+      if (!event.altKey || event.code !== 'KeyQ' || event.repeat) return;
       button.hidden = !button.hidden;
       if (button.hidden) modal.classList.remove('open');
     });
