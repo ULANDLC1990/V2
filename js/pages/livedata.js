@@ -77,7 +77,7 @@ const CSS = `
 #livePage { position: relative; }
 
 /* ----- Блоки ----- */
-#livePage .lv-wrap { width: 95%; max-width: 1200px; margin: 0 auto 24px; transition: all 0.3s ease; }
+#livePage .lv-wrap { width: 100%; max-width: none; margin: 0 0 24px; transition: all 0.3s ease; }
 #livePage .lv-wrap:first-child { margin-top: 0; }
 #livePage .lv-block-title {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
@@ -94,7 +94,7 @@ const CSS = `
 #livePage .lv-toggle:hover { background: #4B5563; }
 
 /* ----- Пошук ----- */
-#livePage .lv-search-row { display: flex; gap: 10px; align-items: stretch; max-width: 720px; margin: 0 auto; }
+#livePage .lv-search-row { display: flex; gap: 10px; align-items: stretch; width: 100%; max-width: none; margin: 0; }
 #livePage #search, #livePage #bulk-input {
   flex: 1; min-width: 0; padding: 12px 14px; font-size: 15px; box-sizing: border-box; transition: border-color 0.2s;
 }
@@ -105,7 +105,7 @@ const CSS = `
   cursor: pointer; font-weight: 600; font-size: 13px; font-family: inherit; transition: all 0.2s;
 }
 #livePage .mode-switch button.active { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
-#livePage .bulk-actions { display: flex; justify-content: center; max-width: 720px; margin: 10px auto 0; }
+#livePage .bulk-actions { display: flex; justify-content: center; width: 100%; max-width: none; margin: 10px auto 0; }
 #livePage #bulk-run { padding: 10px 26px; }
 
 #livePage #search-result { margin-top: 16px; }
