@@ -494,8 +494,9 @@ html, body {
 }
 
 .rl-wrap {
-  max-width: 72rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   padding: 1.25rem;
   border-radius: 16px;
   background: rgba(8, 10, 18, 0.6);
