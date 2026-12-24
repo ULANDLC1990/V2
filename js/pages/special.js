@@ -23,33 +23,35 @@ const ICON_LABEL_H = 24.5;
 const SCC_MAX_PT = 60, SCC_MIN_PT = 8, SCC_LINE_HEIGHT = 1.1;
 
 const TR = {
-  uk: { print: "🖨️ Друк", printScc: "🖨️ Друк SCC", printIcon: "🖨️ Друк ICON", bigText: "Великий текст", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Копії" },
-  pl: { print: "🖨️ Drukuj", printScc: "🖨️ Drukuj SCC", printIcon: "🖨️ Drukuj ICON", bigText: "Duży tekst", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Kopie" },
-  en: { print: "🖨️ Print", printScc: "🖨️ Print SCC", printIcon: "🖨️ Print ICON", bigText: "Large text", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Copies" }
+  uk: { print: "🖨️ Друк", printScc: "🖨️ Друк SCC", printIcon: "🖨️ Друк ICON", bigText: "Великий текст", textAndFrame: "Текст і маркування", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Копії" },
+  pl: { print: "🖨️ Drukuj", printScc: "🖨️ Drukuj SCC", printIcon: "🖨️ Drukuj ICON", bigText: "Duży tekst", textAndFrame: "Tekst i oznaczenie", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Kopie" },
+  en: { print: "🖨️ Print", printScc: "🖨️ Print SCC", printIcon: "🖨️ Print ICON", bigText: "Large text", textAndFrame: "Text and marking", repeatText: "TRANSPORTATION FRAME", sccTitle: "SCC", iconTitle: "ICON", copies: "Copies" }
 };
 const t = createTranslator(TR);
 
 const MARKUP = `<div class="sp-tool-grid">
   <div class="sp-tool-column">
-    <section class="manual-input-card sp-tool-card">
-      <header class="sp-card-head"><span class="sp-card-number">01</span><h2 data-sp="bigText"></h2></header>
-      <div class="sp-row">
-        <div class="form-group sp-grow"><label class="sp-field-label" for="spBigText">Text</label>
-          <input type="text" id="spBigText" class="form-input code-text" value="OK">
+    <section class="manual-input-card sp-tool-card sp-combined-card">
+      <header class="sp-card-head"><span class="sp-card-number">01</span><h2 data-sp="textAndFrame"></h2></header>
+      <div class="sp-combined-row">
+        <div class="sp-row">
+          <div class="form-group sp-grow"><label class="sp-field-label" for="spBigText">Text</label>
+            <input type="text" id="spBigText" class="form-input code-text" value="OK">
+          </div>
+          <div class="form-group"><label class="sp-field-label" for="spBigSize">Label size</label>
+            <select id="spBigSize" class="form-input"><option value="100x78">100 × 78 mm</option><option value="80x68">80 × 68 mm</option><option value="50x25">50 × 25 mm</option></select>
+          </div>
+          <div class="form-group sp-end"><button class="btn btn-brand" id="spBtnText" data-sp="print"></button></div>
         </div>
-        <div class="form-group"><label class="sp-field-label" for="spBigSize">Label size</label>
-          <select id="spBigSize" class="form-input"><option value="100x78">100 × 78 mm</option><option value="80x68">80 × 68 mm</option><option value="50x25">50 × 25 mm</option></select>
-        </div>
-        <div class="form-group sp-end"><button class="btn btn-brand" id="spBtnText" data-sp="print"></button></div>
       </div>
-    </section>
-    <section class="manual-input-card sp-tool-card">
-      <header class="sp-card-head"><span class="sp-card-number">02</span><h2 data-sp="repeatText"></h2></header>
-      <div class="sp-row">
-        <div class="form-group sp-grow"><label class="sp-field-label" for="spRepeat">Text repeated across the label</label>
-          <input type="text" id="spRepeat" class="form-input code-text" value="TRANSPORTATION FRAME">
+      <div class="sp-combined-row">
+        <h3 data-sp="repeatText"></h3>
+        <div class="sp-row">
+          <div class="form-group sp-grow"><label class="sp-field-label" for="spRepeat">Text repeated across the label</label>
+            <input type="text" id="spRepeat" class="form-input code-text" value="TRANSPORTATION FRAME">
+          </div>
+          <div class="form-group sp-end"><button class="btn btn-brand" id="spBtnRepeat" data-sp="print"></button></div>
         </div>
-        <div class="form-group sp-end"><button class="btn btn-brand" id="spBtnRepeat" data-sp="print"></button></div>
       </div>
     </section>
   </div>
@@ -60,6 +62,7 @@ const MARKUP = `<div class="sp-tool-grid">
       <div class="sp-line"><input type="checkbox" class="sp-check" id="spChk2" aria-label="Print SCC 2"><input type="text" id="spVal2" class="form-input code-text" aria-label="SCC 2"></div>
       <div class="sp-foot">
         <button class="btn btn-brand" id="spBtnScc" data-sp="printScc"></button>
+        <button class="btn btn-brand" id="rdPrint" data-sp="print"></button>
         <label class="sp-copies"><span data-sp="copies"></span><input type="number" id="spCopies" class="form-input" min="1" value="1"></label>
       </div>
     </section>
@@ -75,6 +78,8 @@ const STYLE = `#specialPage { width: 100%; max-width: none; margin: 0; }
 #specialPage .sp-tool-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(18rem, .9fr); gap: .8rem; align-items: stretch; }
 #specialPage .sp-tool-column { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
 #specialPage .sp-tool-card { min-width: 0; margin: 0; }
+#specialPage .sp-combined-row + .sp-combined-row { margin-top: .85rem; padding-top: .8rem; border-top: 1px solid rgba(255,255,255,.1); }
+#specialPage .sp-combined-row h3 { margin: 0 0 .55rem; color: #aab9cf; font-size: .82rem; }
 #specialPage .sp-card-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .75rem; }
 #specialPage .sp-card-head h2 { margin: 0; font-size: 1rem; color: #58a0ff; }
 #specialPage .sp-card-number { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; flex: none; border-radius: .5rem; background: rgba(99, 72, 239, .2); color: #a9a0ff; font-size: .75rem; font-weight: 800; }
@@ -85,7 +90,8 @@ const STYLE = `#specialPage { width: 100%; max-width: none; margin: 0; }
 #specialPage .sp-line { display: flex; align-items: center; gap: .7rem; margin-bottom: .6rem; }
 #specialPage .sp-line .form-input { flex: 1; min-width: 0; }
 #specialPage .sp-check { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #2563EB; cursor: pointer; }
-#specialPage .sp-foot { display: flex; align-items: center; gap: .7rem; margin-top: .55rem; flex-wrap: wrap; }
+#specialPage .sp-foot { display: flex; align-items: center; gap: .55rem; margin-top: .55rem; flex-wrap: wrap; }
+#specialPage .sp-foot #rdPrint { flex: 1 1 7rem; }
 #specialPage .sp-copies { display: flex; align-items: center; gap: .45rem; color: #9eafc5; font-size: .76rem; margin-left: auto; }
 #specialPage #spCopies { width: 4.5rem; text-align: center; }
 #specialPage .sp-icon-card { display: flex; flex-direction: column; align-items: flex-start; }
@@ -211,14 +217,15 @@ function initRdl(host) {
   const st = document.createElement('style');
   st.textContent = `
 #spRdl .rd-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(17rem,.85fr);gap:.9rem;align-items:start}
+#spRdl .rd-canvas-column{min-width:0}
 #spRdl .rd-prev{display:grid;place-items:center;min-height:320px;padding:clamp(12px,2vw,24px);overflow:hidden;background:#05080d;border:1px solid rgba(255,255,255,.1);border-radius:12px;margin:0}
 #spRdl #rdCv{background:#fff;border-radius:3px;display:block;max-width:100%;height:auto;box-shadow:0 12px 30px #0007}
 #spRdl .rd-cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;align-content:start;margin:0;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(12,19,30,.8)}
 #spRdl .rd-cfg label{display:flex;flex-direction:column;gap:.28rem;min-width:0;color:#9eafc5;font-size:.7rem}
 #spRdl .rd-cfg input,#spRdl .rd-cfg select{width:100%;min-width:0}
-#spRdl .rd-cfg #rdPrint,#spRdl .rd-cfg #rdReset{width:100%;margin:0}
-#spRdl .rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.7rem;margin-top:.85rem}
-@media(max-width:980px){#spRdl .rd-main{grid-template-columns:minmax(0,1fr)}#spRdl .rd-prev{min-height:240px}#spRdl .rd-cfg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#spRdl .rd-cfg #rdReset{width:100%;margin:0}
+#spRdl .rd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.7rem;margin-top:.85rem}
+@media(max-width:980px){#spRdl .rd-main{grid-template-columns:minmax(0,1fr)}#spRdl .rd-prev{min-height:240px}#spRdl .rd-cfg{grid-template-columns:repeat(3,minmax(0,1fr))}#spRdl .rd-grid{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}}
 @media(max-width:600px){#spRdl .rd-cfg{grid-template-columns:repeat(2,minmax(0,1fr))}#spRdl .rd-prev{min-height:200px}}
 #spRdl .rd-mod{border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:.6rem;display:flex;flex-direction:column;gap:.4rem}
 #spRdl .rd-nums{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
@@ -230,7 +237,10 @@ function initRdl(host) {
   host.insertAdjacentHTML('beforeend', `
 <div class="manual-input-card" id="spRdl">
 <div class="rd-main">
+<div class="rd-canvas-column">
 <div class="rd-prev"><canvas id="rdCv"></canvas></div>
+<div class="rd-grid" id="rdMods"></div>
+</div>
 <div class="rd-cfg">
   <label>Area W<input class="form-input" type="number" id="rd_aw" value="76" step="0.5"></label>
   <label>Area H<input class="form-input" type="number" id="rd_ah" value="40" step="0.5"></label>
@@ -248,11 +258,10 @@ function initRdl(host) {
   <label>Print marks<select class="form-input" id="rd_pm"><option value="1">Yes</option><option value="0">No</option></select></label>
   <label>Mark gap<input class="form-input" type="number" id="rd_gap" value="1.5" step="0.1"></label>
   <label>Mark thick<input class="form-input" type="number" id="rd_thick" value="0.5" step="0.1"></label>
-  <button class="btn btn-brand" id="rdPrint" style="margin-left:auto"></button>
-  <button class="btn" id="rdReset">↺</button>
+  <button class="btn" id="rdReset" title="Reset settings">↺</button>
 </div>
+
 </div>
-<div class="rd-grid" id="rdMods"></div>
 </div>`);
 
   // Залишаємо назви налаштувань видимими над полями.
