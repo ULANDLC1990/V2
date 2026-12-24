@@ -2,16 +2,16 @@
    Всегда сначала пробует сеть (так обновления сайта доходят сразу), а если сети нет, берёт копию с устройства.
    Запросы к Supabase и Google не затрагиваются.
    Версия 2 (ES-модули): свой кэш, чтобы не мешать основной версии сайта. */
-const CACHE = 'lcdr-hub-v2-esm-38';
+const CACHE = 'lcdr-hub-v2-esm-39';
 const CORE = [
   './', 'index.html', 'worker-search.html', 'css/style.css', 'icon.jpg', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'js/main.js', 'js/app.js', 'js/i18n.js', 'js/health.js', 'js/auth.js',
   'js/worker-search.js',
   'js/core/config.js', 'js/core/supabase.js', 'js/core/util.js', 'js/core/print.js',
-  'js/core/sheets.js', 'js/core/diagonals.js', 'js/core/pncache.js',
+  'js/core/diagonals.js', 'js/core/pncache.js',
   'js/pages/final.js', 'js/pages/label.js', 'js/pages/pnbase.js', 'js/pages/special.js',
-  'js/pages/livedata.js', 'js/pages/repairlog.js', 'js/pages/photo.js',
+  'js/pages/repairlog.js', 'js/pages/photo.js',
   'js/features/manual.js', 'js/features/collapse.js', 'js/features/mobile.js',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js',
