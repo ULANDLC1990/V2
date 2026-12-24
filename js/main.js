@@ -6,14 +6,12 @@
    (ошибка попадёт в журнал health.js через console.error).
    ========================================================== */
 import { initApp } from './app.js';
-import { startPnCache } from './core/pncache.js';
 
 import { final1, final2 } from './pages/final.js';
 import * as label from './pages/label.js';
 import * as pnbase from './pages/pnbase.js';
 import * as special from './pages/special.js';
 import * as live from './pages/livedata.js';
-import * as stats from './pages/statistic.js';
 import * as repairlog from './pages/repairlog.js';
 import * as photo from './pages/photo.js';
 import * as panelsn from './pages/panelsn.js';
@@ -25,7 +23,7 @@ import * as mobile from './features/mobile.js';
 // id страницы (ключ PAGES в app.js) -> модуль
 const pages = {
   final1, final2, special, label,
-  live, stats, parts: pnbase,
+  live, parts: pnbase,
   photo, panelsn, secret: repairlog
 };
 
@@ -36,13 +34,10 @@ function safe(name, fn) {
 initApp(pages);
 safe('mobile', () => mobile.init());
 
-// База PN на устройстве (печать без интернета)
-safe('pncache', startPnCache);
-
 // Страницы
 [
   ['final1', final1], ['final2', final2], ['label', label], ['pnbase', pnbase], ['special', special],
-  ['live', live], ['stats', stats], ['repairlog', repairlog], ['photo', photo], ['panelsn', panelsn]
+  ['live', live], ['repairlog', repairlog], ['photo', photo], ['panelsn', panelsn]
 ].forEach(([name, m]) => safe(name, () => m.init()));
 
 // Надстройки над готовыми страницами
