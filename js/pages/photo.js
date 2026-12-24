@@ -20,7 +20,7 @@ const DICT = {
     ariaPhotos: 'Фото', ariaClose: 'Закрити',
     autoOk: 'SN з Repair Log: ', autoNone: 'У Repair Log ще немає записів: фото зберегти не можна.', autoErr: 'Не вдалося отримати номер із Repair Log.',
     noCamSupport: 'Браузер не підтримує камеру. Потрібен HTTPS або localhost.', connecting: 'Підключення камери...',
-    camUnavail: 'Камера недоступна: {e}', notReady: 'Камера ще не готова', noBlob: 'Не вдалося створити знімок',
+    camUnavail: 'Камера недоступна: {e}', camDenied: 'Доступ к камере запрещён. Разреши его для сайта в настройках браузера.', notReady: 'Камера ще не готова', noBlob: 'Не вдалося створити знімок',
     noSn: 'Немає серійного номера: спочатку додайте запис у Repair Log', saving: 'Зберігаю {f}...',
     saved: 'Збережено: {f} ({n})', noName: 'прізвища в таблиці поки не знайдено', saveErr: 'Помилка збереження: {e}',
     listErr: 'Помилка списку: {e}', loading: 'Завантаження {f}...', notFound: 'Фото {f} не знайдено', downloaded: 'Завантажено: {f}',
@@ -34,7 +34,7 @@ const DICT = {
     ariaPhotos: 'Zdjęcia', ariaClose: 'Zamknij',
     autoOk: 'SN z Repair Log: ', autoNone: 'W Repair Log nie ma jeszcze wpisów: nie można zapisać zdjęcia.', autoErr: 'Nie udało się pobrać numeru z Repair Log.',
     noCamSupport: 'Przeglądarka nie obsługuje kamery. Wymagane HTTPS lub localhost.', connecting: 'Łączenie z kamerą...',
-    camUnavail: 'Kamera niedostępna: {e}', notReady: 'Kamera nie jest jeszcze gotowa', noBlob: 'Nie udało się utworzyć zdjęcia',
+    camUnavail: 'Kamera niedostępna: {e}', camDenied: 'Dostęp do kamery jest zablokowany. Zezwól na niego dla tej strony w ustawieniach przeglądarki.', notReady: 'Kamera nie jest jeszcze gotowa', noBlob: 'Nie udało się utworzyć zdjęcia',
     noSn: 'Brak numeru seryjnego: najpierw dodaj wpis w Repair Log', saving: 'Zapisuję {f}...',
     saved: 'Zapisano: {f} ({n})', noName: 'nazwiska w tabeli jeszcze nie znaleziono', saveErr: 'Błąd zapisu: {e}',
     listErr: 'Błąd listy: {e}', loading: 'Pobieranie {f}...', notFound: 'Nie znaleziono zdjęcia {f}', downloaded: 'Pobrano: {f}',
@@ -48,7 +48,7 @@ const DICT = {
     ariaPhotos: 'Photos', ariaClose: 'Close',
     autoOk: 'SN from Repair Log: ', autoNone: 'No Repair Log entries yet: the photo cannot be saved.', autoErr: 'Could not get the number from Repair Log.',
     noCamSupport: 'This browser does not support the camera. HTTPS or localhost is required.', connecting: 'Connecting to the camera...',
-    camUnavail: 'Camera unavailable: {e}', notReady: 'The camera is not ready yet', noBlob: 'Could not create the picture',
+    camUnavail: 'Camera unavailable: {e}', camDenied: 'Camera access is blocked. Allow it for this site in your browser settings.', notReady: 'The camera is not ready yet', noBlob: 'Could not create the picture',
     noSn: 'No serial number: add an entry in Repair Log first', saving: 'Saving {f}...',
     saved: 'Saved: {f} ({n})', noName: 'name not found in the table yet', saveErr: 'Save error: {e}',
     listErr: 'List error: {e}', loading: 'Downloading {f}...', notFound: 'Photo {f} not found', downloaded: 'Downloaded: {f}',
@@ -442,9 +442,31 @@ async function startCamera() {
     msg(t('noCamSupport'));
     return;
   }
+  try {
+    const permission = navigator.permissions?.query
+      ? await navigator.permissions.query({ name: 'camera' })
+      : null;
+    if (permission?.state === 'denied') {
+      msg(t('camDenied'));
+      return;
+    }
+  } catch (e) {}
+  const deviceId = $('ph-cam').value;
+  const activeTrack = stream?.active && stream.getVideoTracks ? stream.getVideoTracks()[0] : null;
+  const activeDeviceId = activeTrack?.getSettings ? activeTrack.getSettings().deviceId : '';
+  if (activeTrack && (!deviceId || deviceId === activeDeviceId)) {
+    $('ph-video').srcObject = stream;
+    await $('ph-video').play().catch(() => {});
+    $('ph-snap').disabled = false;
+    await fillCameraList();
+    if (activeDeviceId) $('ph-cam').value = activeDeviceId;
+    autoCamTried = true;
+    msg('');
+    await setupZoom();
+    return;
+  }
   stopStream();
   msg(t('connecting'));
-  const deviceId = $('ph-cam').value;
   // На телефоне без выбранной камеры сразу открываем заднюю (потом подбирается двойная широкоугольная)
   const video = deviceId
     ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
@@ -726,6 +748,9 @@ export function init() {
   setInterval(() => { if (inited && $('ph-auto').offsetParent && !document.hidden) refreshAuto(); }, 5000);
 
   inited = true;
+  if (document.documentElement.classList.contains('touch-phone')) {
+    document.querySelector('.nav-item[data-page="photo"]')?.click();
+  }
 }
 
 // Страницу открыли
