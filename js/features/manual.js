@@ -3,8 +3,7 @@
    Формат друку (100×78 або 130×76) береться з перемикача на сторінці (localStorage final1Mode / final2Mode).
    Мову задає загальний i18n.js.
    Викликається з main.js ПІСЛЯ pages/final.js (init() цього модуля достроює їхні сторінки). */
-import { sb } from '../core/supabase.js';
-import { TV } from '../core/pncache.js';
+import { localPn } from '../core/pncache.js';
 import { printList } from '../core/print.js';
 import { lsGet, lsSet } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
@@ -64,32 +63,15 @@ const MARKUP = `
   </div>
 </div>`.trim();
 
-const dbCache = new Map();
 
 // Текущий формат печати той же страницы: 100x78 или 130x76 (перемикатель на странице)
 function currentMode(modeKey) {
   return lsGet(modeKey) === '2' ? '2' : '1';
 }
 
-// PN и Brand по SN из базы (с запасным вариантом для TBV/TOV, как в оригинале)
+// Для TBV и TOV PN вычисляется по серийному номеру.
 async function lookupPn(sn) {
-  const cached = dbCache.get(sn);
-  if (cached) return cached;
-
-  let result = { pn: '', brand: '' };
-  try {
-    const { data, error } = await sb().from(TV.TABLE).select(`${TV.PN}, ${TV.BRAND}`).eq(TV.SN, sn).limit(1);
-    if (!error && data && data.length) {
-      result = { pn: data[0][TV.PN] || '', brand: data[0][TV.BRAND] || '' };
-    } else {
-      const u = sn.toUpperCase();
-      if (u.startsWith('TBV') && u.length >= 11) result = { pn: `750${u.substring(0, 11)}N000`, brand: 'PHP[PHP]' };
-      else if (u.startsWith('TOV') && u.length >= 11) result = { pn: `730${u.substring(0, 11)}N000`, brand: 'PHP[PHP]' };
-    }
-  } catch (e) {}
-
-  if (result.pn) dbCache.set(sn, result);
-  return result;
+  return localPn(sn) || { pn: '', brand: '' };
 }
 
 // Разбор строки, скопированной из таблицы (колонки через Tab)
