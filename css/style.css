@@ -984,8 +984,11 @@ html.touch-phone #langFlags button {
   visibility: visible;
   overflow: hidden auto;
   z-index: 20;
-  background: rgba(8, 15, 25, 0.94) !important;
-  border-right: 1px solid rgba(148, 163, 184, 0.18);
+  background: transparent !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-right: 0;
   box-shadow: none;
   transition: width 180ms ease;
 }
@@ -1021,24 +1024,27 @@ html.touch-phone #langFlags button {
   overflow-wrap: normal;
 }
 .app .sidebar.is-expanded,
+.app .sidebar:has(.nav-item:hover),
 .app .sidebar:has(:focus-visible) {
   width: min(var(--nav-open), calc(100vw - 12px));
   box-shadow: 8px 0 24px rgba(0, 0, 0, 0.4);
 }
 .app .sidebar.is-expanded .nav-item,
+.app .sidebar:has(.nav-item:hover) .nav-item,
 .app .sidebar:has(:focus-visible) .nav-item {
   justify-content: flex-start;
   padding: 8px 10px;
 }
 .app .sidebar.is-expanded .label,
+.app .sidebar:has(.nav-item:hover) .label,
 .app .sidebar:has(:focus-visible) .label { display: block; }
 @media (hover: hover) and (pointer: fine) {
-  .app .sidebar:hover {
+  .app .sidebar:has(.nav-item:hover) {
     width: min(var(--nav-open), calc(100vw - 12px));
-    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.4);
+    box-shadow: none;
   }
-  .app .sidebar:hover .nav-item { justify-content: flex-start; padding: 8px 10px; }
-  .app .sidebar:hover .label { display: block; }
+  .app .sidebar:has(.nav-item:hover) .nav-item { justify-content: flex-start; padding: 8px 10px; }
+  .app .sidebar:has(.nav-item:hover) .label { display: block; }
 }
 .topbar { padding: 0 10px; gap: 8px; }
 .topbar-tools {
