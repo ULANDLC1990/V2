@@ -79,6 +79,7 @@ export function initApp(modules = {}) {
       // Пункт «Statistic per day» показывает текущую дату вместо текста
       el.textContent = el.dataset.i18n === 'statDay' ? todayDisplay() : t(el.dataset.i18n);
     });
+    sidebar.querySelector('nav')?.setAttribute('aria-label', t('navigation'));
     sidebar.querySelectorAll('.nav-item').forEach((item) => {
       const label = item.querySelector('.label').textContent;
       item.title = label;
