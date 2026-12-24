@@ -1074,7 +1074,7 @@ html.touch-phone #langFlags button {
 
 
 /* Прозрачные рабочие поверхности во всех разделах. Предпросмотры печати и цветные кнопки сохраняют оформление. */
-main .label-page *:not(button):not(#sbPreview):not(#sbPreview *):not(#rdCv):not(#rdCv *):not(.ph-flash) {
+.app main *:not(button):not(#sbPreview):not(#sbPreview *):not(#rdCv):not(#rdCv *):not(.ph-flash) {
   background-color: transparent !important;
   background-image: none !important;
   box-shadow: none !important;
