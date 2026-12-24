@@ -28,7 +28,7 @@ const CSS = `
 #pnbaseSection .pb-location-bars i.on:nth-child(1){background:#159447} #pnbaseSection .pb-location-bars i.on:nth-child(2){background:#6f9d14} #pnbaseSection .pb-location-bars i.on:nth-child(3){background:#a78c0a} #pnbaseSection .pb-location-bars i.on:nth-child(4){background:#c66c12} #pnbaseSection .pb-location-bars i.on:nth-child(5){background:#b8372c}
 @media (max-width:600px){#pnbaseSection .pb-workspace{display:flex;flex-direction:column;gap:12px} #pnbaseSection .pb-work-column{order:0;width:100%} #pnbaseSection .pb-location-card{order:1;width:100%;max-height:320px;padding:8px} #pnbaseSection .pb-location-column{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}}
 @media(max-width:560px){#pnbaseSection .pb-row .form-group{flex-basis:100%} #pnbaseSection .pb-location-card{max-height:280px} #pnbaseSection .pb-location-column{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){#pnbaseSection .pb-location-row{padding:7px;} #pnbaseSection .data-table{min-width:700px}}
+@media(max-width:420px){#pnbaseSection .pb-location-row{padding:7px;} #pnbaseSection .data-table{font-size:11px} #pnbaseSection .data-table th,#pnbaseSection .data-table td{padding:4px 5px}}
 #pnbaseSection .pb-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
 #pnbaseSection .pb-row .form-group { flex: 1 1 150px; min-width: min(150px, 100%); }
 #pnbaseSection .manual-input-title { font-size: 16px; font-weight: 700; color: #111827; margin-bottom: 10px; }
@@ -44,10 +44,14 @@ const CSS = `
 #pnbaseSection .pb-print { background: none; border: none; cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px; }
 #pnbaseSection .pb-print:hover { background: #E5E7EB; }
 #pnbaseSection .pb-actions-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px; }
-#pnbaseSection .pb-results-scroll { width:100%; max-width:100%; overflow-x:auto; overscroll-behavior-inline:contain; }
-#pnbaseSection .data-table { border-collapse: collapse; width: 100%; min-width: 760px; table-layout:auto; font-size: 13px; color: #111827; }
-#pnbaseSection .data-table th, #pnbaseSection .data-table td { overflow-wrap:anywhere; white-space:normal; }
-#pnbaseSection .data-table th, #pnbaseSection .data-table td { padding: 8px 12px; border-bottom: 1px solid #E5E7EB; text-align: left; }
+#pnbaseSection .pb-results-scroll { width:100%; max-width:100%; overflow-x:hidden; }
+#pnbaseSection .data-table { border-collapse: collapse; width: 100%; min-width: 0; table-layout:fixed; font-size: 12px; color: #111827; }
+#pnbaseSection .data-table th, #pnbaseSection .data-table td { overflow-wrap:anywhere; word-break:break-word; white-space:normal; }
+#pnbaseSection .data-table th, #pnbaseSection .data-table td { padding: 5px 7px; border-bottom: 1px solid #E5E7EB; text-align: left; }
+#pnbaseSection .data-table th:first-child, #pnbaseSection .data-table td:first-child { width:32px; padding-left:3px; padding-right:3px; text-align:center; }
+#pnbaseSection .data-table th:nth-child(2), #pnbaseSection .data-table td:nth-child(2) { width:29%; }
+#pnbaseSection .data-table th:nth-child(3), #pnbaseSection .data-table td:nth-child(3) { width:29%; }
+#pnbaseSection .data-table th:nth-child(4), #pnbaseSection .data-table td:nth-child(4) { width:15%; }
 #pnbaseSection .data-table th { background: #F3F4F6; color: #374151; font-weight: 600; }
 #pnbaseSection .pb-btnrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #pnbaseSection .pb-sync { position: relative; width: 44px; height: 44px; padding: 0; border: none; border-radius: 10px; background: transparent; cursor: pointer; color: #34a853; }
@@ -388,11 +392,11 @@ function updateBrakButton() {
 
 function renderTable(data) {
   const x = T();
-  let h = '<table class="data-table"><thead><tr><th></th><th>Panel_pn</th><th>' + esc(x.labelData) + '</th><th>' + esc(x.labelPn) + '</th><th>' + esc(x.labelLocation) + '</th><th>' + esc(x.labelInfo) + '</th></tr></thead><tbody>';
+  let h = '<table class="data-table"><thead><tr><th></th><th>Panel_pn</th><th>' + esc(x.labelPn) + '</th><th>' + esc(x.labelLocation) + '</th><th>' + esc(x.labelInfo) + '</th></tr></thead><tbody>';
   data.forEach((r, i) => {
     const isBrak = String(r.location || '').trim().toLowerCase() === 'brak';
     const shownLocation = isBrak && r.previous_location ? String(r.location) + x.locWas + String(r.previous_location) : r.location;
-    h += '<tr><td>' + (i === 0 ? '<button class="pb-print" data-print="0" title="' + esc(x.printTip) + '">🖨️</button>' : '') + '</td><td class="code-text">' + esc(r.panel_pn) + '</td><td>' + esc(r.data) + '</td><td class="code-text">' + esc(r.pn) + '</td><td class="code-text">' + esc(shownLocation) + '</td><td>' + esc(r.info) + '</td></tr>';
+    h += '<tr><td>' + (i === 0 ? '<button class="pb-print" data-print="0" title="' + esc(x.printTip) + '">🖨️</button>' : '') + '</td><td class="code-text">' + esc(r.panel_pn) + '</td><td class="code-text">' + esc(r.pn) + '</td><td class="code-text">' + esc(shownLocation) + '</td><td>' + esc(r.info) + '</td></tr>';
   });
   $('pb_results').innerHTML = h + '</tbody></table>';
   const b = $('pb_results').querySelector('[data-print]');
