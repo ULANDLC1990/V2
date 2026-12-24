@@ -232,10 +232,9 @@ function mount() {
   btn.type = 'button';
   btn.className = 'lcdr-dot';
   btn.innerHTML = '<i></i>';
+  btn.setAttribute('aria-label', 'Site status');
   btn.addEventListener('click', openPanel);
-  const title = document.getElementById('pageTitle');
-  if (title && title.parentNode) title.parentNode.insertBefore(btn, title.nextSibling);
-  else (document.querySelector('.topbar') || document.body).appendChild(btn);
+  (document.getElementById('topbarTools') || document.querySelector('.topbar') || document.body).prepend(btn);
 
   overlay = document.createElement('div');
   overlay.id = 'lcdrHealth';
@@ -254,6 +253,7 @@ function refresh() {
   const s = compute();
   btn.style.setProperty('--c', COLORS[s.level]);
   btn.title = tx().title + ': ' + tx().level[s.level];
+  btn.setAttribute('aria-label', btn.title);
   if (isOpen()) renderPanel();
 }
 
