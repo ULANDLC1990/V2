@@ -17,17 +17,18 @@
   <section id="authGate" class="auth-gate" aria-live="polite">
     <form id="authForm" class="auth-card">
       <h1>LCDR HUB</h1>
+      <div id="authLanguage" class="auth-languages"></div>
       <div class="auth-modes">
-        <button id="authLoginMode" type="button" class="selected">Вход</button>
-        <button id="authSignupMode" type="button">Регистрация</button>
+        <button id="authLoginMode" type="button" class="selected">Sign in</button>
+        <button id="authSignupMode" type="button">Register</button>
       </div>
-      <label for="authName" id="authNameLabel" hidden>Имя</label>
+      <label for="authName" id="authNameLabel" hidden>Name</label>
       <input id="authName" type="text" autocomplete="name" maxlength="80" hidden>
-      <label for="authEmail">Email</label>
+      <label for="authEmail" id="authEmailLabel">Email</label>
       <input id="authEmail" type="email" autocomplete="username" required>
-      <label for="authPassword">Пароль</label>
+      <label for="authPassword" id="authPasswordLabel">Password</label>
       <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
-      <button id="authSubmit" type="submit">Войти</button>
+      <button id="authSubmit" type="submit">Sign in</button>
       <p id="authMessage" role="status"></p>
     </form>
   </section>
