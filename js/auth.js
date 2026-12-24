@@ -282,7 +282,7 @@ async function showSession(session) {
     if (!appStarted) {
       appStarted = true;
       try {
-        await import('./main.js?v=photo-fix-2');
+        await import('./main.js?v=photo-mobile-camera-1');
       } catch (error) {
         appStarted = false;
         showGate('Не удалось запустить сайт. Обновите страницу и попробуйте снова.');
