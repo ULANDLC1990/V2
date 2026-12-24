@@ -84,7 +84,7 @@ const T = {
     search: 'Search by serial number (all records)', empty: 'No records',
     clear: 'Clear status', errLoad: 'Load error: ', errSave: 'Save error: ',
     noPn: 'PN not found in the database or TRC. Label not printed.',
-    trcLogin: 'Log in to TRC in the browser, then try printing again.', trcDown: 'LCDR–TRC extension is not responding. Check that it is installed and enabled for this site.',
+    trcLogin: 'Log in to TRC in the browser, then try printing again.', trcMissing: 'LCDR–TRC extension is not active on this site. Enable its site access and reload the page.', trcDown: 'The extension is connected, but the TRC lookup timed out. Check the TRC connection and try again.',
     noPrinter: 'Label printing is not available on this page.',
     offline: 'No connection. Records are saved on this device and will be sent automatically.', pending: ' Waiting to send: ', sent: 'Sent: ', labelsLeft: 'Connection restored, records sent. Labels were NOT printed for:\n', sendErr: ' Send error: ', baseInfo: 'PN base on this device: ', baseRows: ' rows, updated ', baseLoading: 'not loaded yet'
   },
@@ -94,7 +94,7 @@ const T = {
     search: 'Пошук за серійним номером (уся база)', empty: 'Немає записів',
     clear: 'Очистити статус', errLoad: 'Помилка завантаження: ', errSave: 'Помилка збереження: ',
     noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
-    trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcDown: 'Розширення LCDR–TRC не відповідає. Перевірте, чи воно встановлене та дозволене для цього сайту.',
+    trcLogin: 'Увійдіть у TRC у браузері й повторіть друк.', trcMissing: 'Розширення LCDR–TRC не активне для цього сайту. Дозвольте доступ до сайту в налаштуваннях розширення й оновіть сторінку.', trcDown: 'Розширення підключене, але запит до TRC не завершився вчасно. Перевірте з’єднання з TRC і повторіть спробу.',
     noPrinter: 'Друк етикеток недоступний на цій сторінці.',
     offline: 'Немає зв\'язку з базою. Записи збережено на цьому пристрої й відправляться самі.', pending: ' Чекають відправки: ', sent: 'Відправлено: ', labelsLeft: 'Зв\'язок відновлено, записи відправлено. Етикетки НЕ надруковано для:\n', sendErr: ' Помилка відправки: ', baseInfo: 'База PN на пристрої: ', baseRows: ' рядків, оновлена ', baseLoading: 'ще не завантажена'
   },
@@ -104,7 +104,7 @@ const T = {
     search: 'Szukaj po numerze seryjnym (cała baza)', empty: 'Brak wpisów',
     clear: 'Wyczyść status', errLoad: 'Błąd ładowania: ', errSave: 'Błąd zapisu: ',
     noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
-    trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcDown: 'Rozszerzenie LCDR–TRC nie odpowiada. Sprawdź, czy jest zainstalowane i włączone dla tej strony.',
+    trcLogin: 'Zaloguj się do TRC w przeglądarce i spróbuj ponownie.', trcMissing: 'Rozszerzenie LCDR–TRC nie jest aktywne dla tej strony. Zezwól mu na dostęp do strony i odśwież ją.', trcDown: 'Rozszerzenie jest połączone, ale zapytanie do TRC przekroczyło limit czasu. Sprawdź połączenie z TRC i spróbuj ponownie.',
     noPrinter: 'Drukowanie etykiet jest niedostępne na tej stronie.',
     offline: 'Brak połączenia z bazą. Wpisy są zapisane na tym urządzeniu i zostaną wysłane automatycznie.', pending: ' Czeka na wysłanie: ', sent: 'Wysłano: ', labelsLeft: 'Połączenie przywrócone, wpisy wysłane. Etykiety NIE zostały wydrukowane dla:\n', sendErr: ' Błąd wysyłania: ', baseInfo: 'Baza PN na urządzeniu: ', baseRows: ' wierszy, zaktualizowana ', baseLoading: 'jeszcze nie wczytana'
   }
@@ -277,9 +277,11 @@ let netNoteTimer = null;
 let submitting = false;
 // Запрос PN в установленное расширение LCDR–TRC. Ответ принимается только от этой страницы.
 const trcPending = new Map();
+let trcExtensionReady = false;
 window.addEventListener('message', (event) => {
   if (event.source !== window || event.origin !== location.origin) return;
   const data = event.data;
+  if (data && data.type === 'LCDR_TRC_READY') { trcExtensionReady = true; return; }
   if (!data || data.type !== 'LCDR_TRC_ANSWER' || typeof data.id !== 'string') return;
   const pending = trcPending.get(data.id);
   if (!pending) return;
@@ -292,8 +294,8 @@ function requestTrcPn(sn) {
     const id = 'rl-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
     const timer = setTimeout(() => {
       trcPending.delete(id);
-      resolve({ error: 'DOWN' });
-    }, 5000);
+      resolve({ error: trcExtensionReady ? 'DOWN' : 'MISSING' });
+    }, 15000);
     trcPending.set(id, { resolve, timer });
     window.postMessage({ type: 'LCDR_TRC_ASK', id, sn: String(sn || '').trim().toUpperCase(), what: 'pn' }, location.origin);
   });
@@ -650,6 +652,7 @@ async function submitRecord(sn, status, rawInput) {
       }
       if (!printed) {
         if (trcError === 'LOGIN') alert(tr().trcLogin);
+        else if (trcError === 'MISSING') alert(tr().trcMissing);
         else if (trcError === 'DOWN') alert(tr().trcDown);
         else alert(tr().noPn);
       }
