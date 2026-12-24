@@ -265,6 +265,7 @@ let partReportDialog = null;
 let partReportList = null;
 let partReportChannel = null;
 let partReportToastTimer = null;
+let partReportCount = 0;
 
 const authLanguageHost = document.getElementById('authLanguage');
 if (authLanguageHost) {
@@ -298,6 +299,8 @@ function applyAuthLanguage() {
       button.setAttribute('aria-label', button.dataset.authLang === 'uk' ? 'Українська' : button.dataset.authLang === 'pl' ? 'Polski' : 'English');
     });
   }
+  const logoutButton = document.getElementById('authLogout');
+  if (logoutButton) logoutButton.textContent = tr('logout');
   if (adminButton) adminButton.textContent = tr('requests');
   if (adminDialog) {
     const heading = adminDialog.querySelector('.auth-admin-head h2');
@@ -306,10 +309,14 @@ function applyAuthLanguage() {
     if (close) close.textContent = tr('close');
     if (adminDialog.style.display !== 'none') void refreshAdminRequests();
   }
-  if (partReportButton) partReportButton.textContent = tr('partReports');
+  if (partReportButton) partReportButton.textContent = partReportCount ? tr('reportsCount', { count: partReportCount }) : tr('partReports');
+  if (gate && gate.style.display !== 'none') {
+    gateMessage = '';
+    if (message) message.textContent = '';
+  }
   if (partReportDialog) {
     const heading = partReportDialog.querySelector('h2');
-    const close = partReportDialog.querySelector('header button');
+    const close = partReportDialog.querySelector('button');
     if (heading) heading.textContent = tr('partReports');
     if (close) close.textContent = tr('close');
     if (partReportDialog.style.display !== 'none') void refreshPartReports();
@@ -327,11 +334,13 @@ async function refreshPartReports() {
     .order('created_at', { ascending: false })
     .limit(100);
   if (error) {
+    partReportCount = 0;
     partReportButton.textContent = tr('partReports');
     partReportList.textContent = tr('reportsError', { details: error.message });
     return;
   }
   const reports = data || [];
+  partReportCount = reports.length;
   partReportButton.textContent = reports.length ? tr('reportsCount', { count: reports.length }) : tr('partReports');
   if (!reports.length) {
     partReportList.textContent = tr('noReports');
