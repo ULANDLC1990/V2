@@ -34,7 +34,6 @@ const MARKUP = `<div class="sp-tool-grid">
     <header class="sp-card-head"><span class="sp-card-number">01</span><h2 data-sp="textAndFrame"></h2></header>
     <div class="sp-data-row">
       <input type="text" id="spBigText" class="form-input code-text" value="OK" aria-label="Text">
-      <select id="spBigSize" class="form-input" aria-label="Label size"><option value="100x78">100 × 78 mm</option><option value="80x68">80 × 68 mm</option><option value="50x25">50 × 25 mm</option></select>
       <button class="btn btn-brand" id="spBtnText" data-sp="print"></button>
     </div>
     <div class="sp-data-row sp-data-row-repeat">
@@ -54,7 +53,6 @@ const MARKUP = `<div class="sp-tool-grid">
       <input type="text" id="spVal2" class="form-input code-text" aria-label="SCC 2">
       <button class="btn btn-brand" id="spBtnIcon" data-sp="printIcon"></button>
     </div>
-    <div class="sp-label-print-row"><button class="btn btn-brand" id="rdPrint" data-sp="print"></button></div>
   </section>
 </div>`;
 
@@ -64,12 +62,12 @@ const STYLE = `#specialPage { width: 100%; max-width: none; margin: 0; }
 #specialPage .sp-card-head { display: flex; align-items: center; gap: .55rem; margin-bottom: .75rem; }
 #specialPage .sp-card-head h2 { margin: 0; font-size: 1rem; color: #58a0ff; }
 #specialPage .sp-card-number { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; flex: none; border-radius: .5rem; background: rgba(99, 72, 239, .2); color: #a9a0ff; font-size: .75rem; font-weight: 800; }
-#specialPage .sp-data-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: .55rem; }
+#specialPage .sp-data-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .55rem; }
 #specialPage .sp-data-row-repeat { grid-template-columns: minmax(0,1fr) auto; margin-top: .7rem; padding-top: .7rem; border-top: 1px solid rgba(255,255,255,.1); }
 #specialPage .sp-data-row > .form-input { min-width: 0; }
-#specialPage .sp-data-row select { width: auto; }
 #specialPage .sp-scc-line { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: .55rem; margin-bottom: .6rem; }
 #specialPage .sp-scc-line .form-input { min-width: 0; }
+#specialPage .sp-scc-line .btn { width: 9rem; flex: none; }
 #specialPage .sp-check { width: 1.1rem; height: 1.1rem; flex: none; accent-color: #2563EB; cursor: pointer; }
 #specialPage .sp-label-print-row { display: flex; justify-content: flex-end; margin-top: .75rem; padding-top: .7rem; border-top: 1px solid rgba(255,255,255,.1); }
 #specialPage .sp-label-print-row .btn { min-width: 9rem; }
@@ -202,7 +200,8 @@ function initRdl(host) {
 #rdSettings .rd-cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;align-content:start;margin:0}
 #rdSettings .rd-cfg label{display:flex;flex-direction:column;gap:.28rem;min-width:0;color:#9eafc5;font-size:.7rem}
 #rdSettings .rd-cfg input,#rdSettings .rd-cfg select{width:100%;min-width:0}
-#rdSettings .rd-cfg #rdReset{width:100%;margin:0}
+#rdSettings .rd-cfg .rd-settings-actions{grid-column:1/-1;display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.55rem;margin-top:.15rem}
+#rdSettings .rd-cfg #rdReset,#rdSettings .rd-cfg #rdPrint{width:100%;margin:0}
 @media(max-width:600px){#spRdl .rd-prev{min-height:190px}#spRdl .rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
   document.head.appendChild(st);
@@ -233,7 +232,10 @@ function initRdl(host) {
       <label>Print marks<select class="form-input" id="rd_pm"><option value="1">Yes</option><option value="0">No</option></select></label>
       <label>Mark gap<input class="form-input" type="number" id="rd_gap" value="1.5" step="0.1"></label>
       <label>Mark thick<input class="form-input" type="number" id="rd_thick" value="0.5" step="0.1"></label>
-      <button class="btn" id="rdReset" title="Reset settings">↺</button>
+      <div class="rd-settings-actions">
+        <button class="btn" id="rdReset" title="Reset settings">↺</button>
+        <button class="btn btn-brand" id="rdPrint" data-sp="print"></button>
+      </div>
     </div>
   </section>
 </div>`);
@@ -397,7 +399,7 @@ export function init() {
   function printBigText() {
     const text = $('spBigText').value.trim().toUpperCase();
     if (!text) return;
-    const [labelW, labelH] = $('spBigSize').value.split('x').map(Number);
+    const [labelW, labelH] = [100, 78];
 
     const svgNS = 'http://www.w3.org/2000/svg';
     const tmp = document.createElementNS(svgNS, 'svg');
