@@ -7,7 +7,6 @@
    Для удаления в Supabase нужна политика на storage.objects (см. инструкцию).
    Тексты вкладки: uk / pl / en (словарь DICT). Камера запускается в show() и гасится в hide(). */
 import { sb } from '../core/supabase.js';
-import { sb } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
 import { esc } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
