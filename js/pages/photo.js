@@ -7,7 +7,7 @@
    Для удаления в Supabase нужна политика на storage.objects (см. инструкцию).
    Тексты вкладки: uk / pl / en (словарь DICT). Камера запускается в show() и гасится в hide(). */
 import { sb } from '../core/supabase.js';
-import { createIsolatedClient } from '../core/supabase.js';
+import { sb } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
 import { esc } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
@@ -231,19 +231,9 @@ function msg(text) {
   if (text) msgTimer = setTimeout(() => { $('ph-msg').textContent = ''; }, 8000);
 }
 
-// Storage keeps its existing anon-only RLS policies; Repair Log uses the authenticated shared client.
+// Photo storage uses the signed-in, approved user's JWT so Storage RLS applies.
 function photoClient() {
-  if (!client) {
-    client = createIsolatedClient({
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-        storageKey: 'sb-photo-tab'
-      }
-    });
-  }
-  return client;
+  return sb();
 }
 /* ---------- Серийный номер из Repair Log ---------- */
 
