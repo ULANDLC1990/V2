@@ -21,7 +21,6 @@ export const PAGES = {
   live:    { key: 'statDay',    container: 'livePage', dateTitle: true },
   parts:   { key: 'repairBase', container: 'pnbasePage' },
   photo:   { key: 'photo',      container: 'photoPage' },
-  panelsn: { key: 'panelsn',    container: 'panelsnPage' },
   secret:  { key: 'secret',     container: 'secretPage' }
 };
 
@@ -37,7 +36,7 @@ function todayDisplay() {
    Оболочка вызывает show() каждый раз, когда страницу открывают, и hide(), когда с неё уходят. */
 export function initApp(modules = {}) {
   const app        = document.getElementById('app');
-  const menuToggle = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
   const tabsEl     = document.getElementById('tabs');
   const contentEl  = document.getElementById('content');
   const titleEl    = document.getElementById('pageTitle');
@@ -67,7 +66,7 @@ export function initApp(modules = {}) {
     b.addEventListener('click', () => setLang(code));
     langFlags.appendChild(b);
   });
-  document.querySelector('.topbar').appendChild(langFlags);
+  document.getElementById('topbarTools').appendChild(langFlags);
 
   function pageTitle(id) {
     const page = PAGES[id];
@@ -80,7 +79,11 @@ export function initApp(modules = {}) {
       // Пункт «Statistic per day» показывает текущую дату вместо текста
       el.textContent = el.dataset.i18n === 'statDay' ? todayDisplay() : t(el.dataset.i18n);
     });
-    menuToggle.setAttribute('aria-label', t('menu'));
+    sidebar.querySelectorAll('.nav-item').forEach((item) => {
+      const label = item.querySelector('.label').textContent;
+      item.title = label;
+      item.setAttribute('aria-label', label);
+    });
     langFlags.title = t('language');
     Array.prototype.forEach.call(langFlags.children, (b) => {
       b.classList.toggle('active', b.dataset.lang === getLang());
@@ -166,19 +169,36 @@ export function initApp(modules = {}) {
 
   /* ---------- Обработчики событий ---------- */
 
-  menuToggle.addEventListener('click', () => app.classList.toggle('collapsed'));
-
-  document.querySelectorAll('.nav-parent').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btn.classList.toggle('open');
-      btn.nextElementSibling.classList.toggle('open');
-    });
+  // На сенсорном экране первое нажатие раскрывает панель.
+  let touchOpened = false;
+  sidebar.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' && !sidebar.classList.contains('is-expanded')) {
+      touchOpened = true;
+      sidebar.classList.add('is-expanded');
+    }
+  });
+  sidebar.addEventListener('click', (event) => {
+    if (touchOpened) {
+      touchOpened = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+  document.addEventListener('pointerdown', (event) => {
+    if (!sidebar.contains(event.target)) {
+      touchOpened = false;
+      sidebar.classList.remove('is-expanded');
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') sidebar.classList.remove('is-expanded');
   });
 
   document.querySelectorAll('.nav-item[data-page]').forEach((item) => {
     item.addEventListener('click', (e) => {
       e.preventDefault();
       openPage(item.dataset.page);
+      sidebar.classList.remove('is-expanded');
     });
   });
 
@@ -197,17 +217,6 @@ export function initApp(modules = {}) {
   // Страница может попросить закрыть себя (Repair Log при скрытии по Alt+Q)
   document.addEventListener('lcdr:close-page', (e) => closePage(e.detail));
 
-  // Скрытая вкладка Repair Log: показывается и прячется по Alt+Q
-  document.addEventListener('keydown', (e) => {
-    if (!(e.altKey && (e.key === 'q' || e.key === 'Q' || e.code === 'KeyQ'))) return;
-    e.preventDefault();
-    const tab = document.getElementById('secretTab');
-    if (!tab) return;
-    const hide = tab.style.display !== 'none';
-    tab.style.display = hide ? 'none' : '';
-    if (hide && state.active === 'secret') closePage('secret');
-  });
-
   // Проверка смены дня: если наступила полночь, дата в меню и на вкладке обновляется сама
   setInterval(() => {
     const now = todayDisplay();
@@ -220,7 +229,6 @@ export function initApp(modules = {}) {
 
   /* ---------- Старт ---------- */
 
-  if (window.innerWidth < 700) app.classList.add('collapsed');
 
   applySiteText();
   render();
