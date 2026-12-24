@@ -3,7 +3,6 @@
    Язык: en / uk / pl.
    Печать этикеток после записи: printFinal2BySn из pages/final.js. */
 import { sb, hasSupabase } from '../core/supabase.js';
-import { pnbInfo } from '../core/pncache.js';
 import { esc, copyText, localDate as ymd } from '../core/util.js';
 import { resolveLang, onLangChange } from '../i18n.js';
 import { printFinal2BySn } from './final.js';
@@ -268,7 +267,7 @@ const COUNT_KEY = 'rl_counts_v2';
 const YEAR_KEY = 'rl_count_year_v1';   // выбранный год для счётчика; 'cur' = всегда текущий
 
 let cntToday, cntYear, yearSel;
-let page, form, snInput, statusInput, searchInput, codesBox, body, netBox, baseBox, tip;
+let page, form, snInput, statusInput, searchInput, codesBox, body, netBox, tip;
 let allRows = [];
 let searchTimer = null;
 let netDownUntil = 0;   // до этого момента считаем, что связи нет, и не ждём ответа базы
@@ -389,7 +388,6 @@ function applyLang() {
   page.querySelector('#thStatus').textContent = t.status;
   render();
   updateNet();
-  updateBaseInfo();
   showCounts();
 }
 
@@ -415,14 +413,6 @@ function render() {
       <td class="col-time">${esc(r.repair_time)}</td>
       <td class="col-status">${esc(r.status)}${r._p ? ' ⏳' : ''}${r._nl ? ' 🖨✕' : ''}</td>
     </tr>`).join('');
-}
-
-// Серая строка: сколько серийников в базе PN на этом устройстве (для печати без интернета)
-function updateBaseInfo() {
-  const i = pnbInfo();
-  if (!i || !i.rows) { baseBox.textContent = tr().baseInfo + tr().baseLoading; return; }
-  const d = i.lastSync ? new Date(i.lastSync) : null;
-  baseBox.textContent = tr().baseInfo + i.rows + tr().baseRows + (d ? d.toLocaleString() : '-');
 }
 
 // Жёлтая полоска сверху: сколько записей ждут отправки
@@ -697,7 +687,6 @@ export function init() {
         </div>
       </div>
       <div id="rlNet" class="rl-net" style="display:none"></div>
-      <div id="rlBase" class="rl-base"></div>
       <div class="rl-top">
         <div class="rl-left">
           <form id="rlForm" class="rl-form">
@@ -734,7 +723,6 @@ export function init() {
   codesBox = page.querySelector('#rlCodes');
   body = page.querySelector('#rlBody');
   netBox = page.querySelector('#rlNet');
-  baseBox = page.querySelector('#rlBase');
   cntToday = page.querySelector('#rlCntToday');
   cntYear = page.querySelector('#rlCntYear');
   yearSel = page.querySelector('#rlYearSel');
