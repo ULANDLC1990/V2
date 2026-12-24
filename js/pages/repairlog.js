@@ -825,11 +825,6 @@ export function init() {
     }
   });
 
-  // Alt+Q прячет вкладку (сама вкладка и закрытие страницы — в app.js): подсказку убираем здесь
-  document.addEventListener('keydown', (e) => {
-    if (e.altKey && (e.key === 'q' || e.key === 'Q' || e.code === 'KeyQ')) tip.style.display = 'none';
-  });
-
   // Автоотправка очереди: когда вернулась связь и раз в 10 секунд, пока в очереди что-то есть
   window.addEventListener('online', () => { netDownUntil = 0; flushQueue(); });
   setInterval(() => { if (readQueue().length) flushQueue(); }, 10000);
