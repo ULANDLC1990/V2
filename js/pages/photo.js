@@ -121,7 +121,11 @@ const STYLE = `
 
 /* ----- Телефон: вкладка открывается как фотоаппарат ----- */
 #photoPage .ph-thumb, #photoPage .ph-close, #photoPage .ph-flash { display: none; }
-html.touch-phone #photoPage { position: fixed; inset: 0; z-index: 800; margin: 0; padding: 0; background: #000; }
+html.touch-phone #photoPage { position: fixed; inset: 0; z-index: 2000; margin: 0; padding: 0; background: #000; }
+html.touch-phone.ph-camera .topbar,
+html.touch-phone.ph-camera .sidebar,
+html.touch-phone.ph-camera #menuBackdrop,
+html.touch-phone.ph-camera .tabs { display: none !important; }
 html.touch-phone #photoPage .ph-wrap { position: absolute; inset: 0; max-width: none; margin: 0; padding: 0; border: 0;
   border-radius: 0; background: #000; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: hidden; }
 html.touch-phone #photoPage h2 { display: none; }
