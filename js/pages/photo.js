@@ -7,7 +7,6 @@
    Для удаления в Supabase нужна политика на storage.objects (см. инструкцию).
    Тексты вкладки: uk / pl / en (словарь DICT). Камера запускается в show() и гасится в hide(). */
 import { sb } from '../core/supabase.js';
-import { rows as sheetRows } from '../core/sheets.js';
 import { esc } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
 
@@ -61,12 +60,7 @@ const t = createTranslator(DICT);
 const PAGE_ID = 'photoPage';
 const BUCKET = 'photos';
 
-// Работник берётся из рабочей таблицы Final II: вкладка SHEET_TAB, ищется строка с этим серийным номером
-// (столбец C), фамилия из столбца F. Фамилия попадает в имя файла и в подпись в списке ниже.
-const SHEET_TAB = 'FI Station 2 ULANOVYCH.R';
-const SHEET_SN_COL = 2;
-const SHEET_NAME_COL = 5;
-const SHEET_TTL_MS = 60000;
+// Если имя не доступно в профиле Supabase, используем нейтральную подпись.
 const NO_NAME = 'NONAME';
 
 // Прежний список: только чтобы подписать старые фото, снятые до этой версии
@@ -220,7 +214,6 @@ let stream = null;
 let client = null;
 let userCam = false;     // камеру выбрали вручную: автовыбор её не меняет
 let autoCamTried = false; // автовыбор камеры за это открытие вкладки уже выполнен
-let sheetCache = { at: 0, idx: null }; // серийный номер -> фамилия из таблицы
 let listed = [];     // имена файлов, которые сейчас показаны в списке
 let autoSn = '';       // последний серийный номер из Repair Log
 let autoInfo = '';     // дата и время этой записи
@@ -304,31 +297,20 @@ function labelForKey(key) {
   return w ? w.label : key;
 }
 
-// Индекс «серийный номер -> фамилия» из вкладки таблицы (последняя запись по номеру главнее). Кэш на минуту
-async function sheetIndex(force) {
-  if (!force && sheetCache.idx && Date.now() - sheetCache.at < SHEET_TTL_MS) return sheetCache.idx;
+// Имя работника берём из его профиля в Supabase, без чтения внешней таблицы.
+async function workerFor() {
   try {
-    const rows = await sheetRows(SHEET_TAB);
-    const idx = new Map();
-    (rows || []).slice(1).forEach(r => {
-      const sn = String(r[SHEET_SN_COL] || '').trim().toUpperCase();
-      const name = String(r[SHEET_NAME_COL] || '').trim();
-      if (sn && name) idx.set(sn, name);
-    });
-    sheetCache = { at: Date.now(), idx };
+    const { data: { user }, error: userError } = await sb().auth.getUser();
+    if (userError || !user?.email) return '';
+    const { data, error } = await sb().from('app_access')
+      .select('requested_name')
+      .eq('email', user.email)
+      .maybeSingle();
+    if (error) return '';
+    return String(data?.requested_name || user.email).trim();
   } catch (e) {
-    // Таблица недоступна: пользуемся прошлым индексом, если он есть
-    if (!sheetCache.idx) sheetCache = { at: 0, idx: new Map() };
+    return '';
   }
-  return sheetCache.idx;
-}
-
-// Фамилия по серийному номеру: сначала из кэша, при отсутствии один раз перечитываем таблицу
-async function workerFor(serial) {
-  const sn = String(serial || '').toUpperCase();
-  let name = (await sheetIndex(false)).get(sn);
-  if (!name) name = (await sheetIndex(true)).get(sn);
-  return name || '';
 }
 
 /* ---------- Камера ---------- */
@@ -543,8 +525,8 @@ async function takeShot() {
     return;
   }
 
-  // Фамилия по этому номеру из рабочей таблицы Final II
-  const name = await workerFor(serial);
+  // Имя работника берётся из профиля в Supabase.
+  const name = await workerFor();
   const key = workerKey(name) || NO_NAME;
   $('ph-snap').disabled = true;
   // Какое это фото для номера: каждый новый снимок добавляется следующим (_1, _2, _3...), старые не заменяются
@@ -612,8 +594,6 @@ async function refreshList() {
     .filter(x => x.p);
   listed = items.map(x => x.f.name);
   if ($('ph-count')) $('ph-count').textContent = listed.length ? String(listed.length) : '';
-  const idx = await sheetIndex(false);
-
   // Отметки «скачано» (таблица photo_downloads). Если таблицы нет, отметок просто не будет
   const downloaded = {};
   if (items.length) {
@@ -631,7 +611,7 @@ async function refreshList() {
     const done = d && x.f.updated_at && new Date(d) > new Date(x.f.updated_at);
     const mark = done ? `<span title="${esc(t('dlTitle', { d: new Date(d).toLocaleString() }))}">✔</span>` : '';
     return `<tr>
-      <td>${esc(idx.get(x.p.serial.toUpperCase()) || x.p.worker)}</td>
+      <td>${esc(labelForKey(x.p.worker))}</td>
       <td>${esc(fileLabel(x.p.serial, x.p.idx))}</td>
       <td>${esc(x.f.updated_at ? new Date(x.f.updated_at).toLocaleString() : '')}</td>
       <td class="ph-done">${mark}</td>
