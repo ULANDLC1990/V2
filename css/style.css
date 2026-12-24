@@ -982,7 +982,7 @@ html.touch-phone #langFlags button {
   padding: 8px 0;
   transform: none;
   visibility: visible;
-  overflow: hidden auto;
+  overflow: visible;
   z-index: 20;
   background: transparent !important;
   background-image: none !important;
@@ -990,7 +990,6 @@ html.touch-phone #langFlags button {
   backdrop-filter: none !important;
   border-right: 0;
   box-shadow: none;
-  transition: width 180ms ease;
 }
 .app .sidebar nav { display: flex; flex-direction: column; gap: 5px; }
 .app .sidebar .nav-item {
@@ -998,6 +997,8 @@ html.touch-phone #langFlags button {
   align-items: center;
   justify-content: center;
   gap: 12px;
+  position: relative;
+  z-index: 1;
   width: calc(100% - 12px);
   min-height: 44px;
   margin: 0 6px;
@@ -1023,28 +1024,27 @@ html.touch-phone #langFlags button {
   text-overflow: ellipsis;
   overflow-wrap: normal;
 }
-.app .sidebar.is-expanded,
-.app .sidebar:has(.nav-item:hover),
-.app .sidebar:has(:focus-visible) {
+/* На сенсорном экране открывается вся панель после первого нажатия. */
+.app .sidebar.is-expanded {
   width: min(var(--nav-open), calc(100vw - 12px));
-  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.4);
 }
-.app .sidebar.is-expanded .nav-item,
-.app .sidebar:has(.nav-item:hover) .nav-item,
-.app .sidebar:has(:focus-visible) .nav-item {
+.app .sidebar.is-expanded .nav-item {
   justify-content: flex-start;
   padding: 8px 10px;
 }
-.app .sidebar.is-expanded .label,
-.app .sidebar:has(.nav-item:hover) .label,
-.app .sidebar:has(:focus-visible) .label { display: block; }
+.app .sidebar.is-expanded .label { display: block; }
+
 @media (hover: hover) and (pointer: fine) {
-  .app .sidebar:has(.nav-item:hover) {
+  .app .sidebar .nav-item:hover,
+  .app .sidebar .nav-item:focus-visible {
+    z-index: 30;
+    justify-content: flex-start;
     width: min(var(--nav-open), calc(100vw - 12px));
-    box-shadow: none;
+    padding: 8px 10px;
+    overflow: visible;
   }
-  .app .sidebar:has(.nav-item:hover) .nav-item { justify-content: flex-start; padding: 8px 10px; }
-  .app .sidebar:has(.nav-item:hover) .label { display: block; }
+  .app .sidebar .nav-item:hover .label,
+  .app .sidebar .nav-item:focus-visible .label { display: block; }
 }
 .topbar { padding: 0 10px; gap: 8px; }
 .topbar-tools {
