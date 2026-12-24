@@ -12,25 +12,15 @@
 import { LANG_NAMES, getLang, setLang, onLangChange, t } from './i18n.js';
 
 // Страницы сайта. key — ключ названия в SITE; container — секция в index.html
-// dateTitle — вместо названия показывается текущая дата (например, 18.10.2026), обновляется сама
 export const PAGES = {
   final1:  { key: 'final1',     container: 'final1Page' },
   final2:  { key: 'final2',     container: 'final2Page' },
   special: { key: 'special',    container: 'specialPage' },
   label:   { key: 'panelLabel', container: 'labelPage' },
-  live:    { key: 'statDay',    container: 'livePage', dateTitle: true },
   parts:   { key: 'repairBase', container: 'pnbasePage' },
   photo:   { key: 'photo',      container: 'photoPage' },
   secret:  { key: 'secret',     container: 'secretPage' }
 };
-
-// Сегодняшняя дата в формате ДД.ММ.ГГГГ, например 18.10.2026
-function todayDisplay() {
-  const d = new Date();
-  const dd = String(d.getDate()).padStart(2, '0');
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  return `${dd}.${mm}.${d.getFullYear()}`;
-}
 
 /* modules: { id страницы -> { init(), show?(), hide?() } }.
    Оболочка вызывает show() каждый раз, когда страницу открывают, и hide(), когда с неё уходят. */
@@ -44,7 +34,6 @@ export function initApp(modules = {}) {
   // При загрузке сайта вкладок нет — пользователь открывает их сам из меню
   const state = { openTabs: [], active: null };
   let shownId = null;
-  let lastShownDate = todayDisplay();
 
   /* ---------- Язык ---------- */
 
@@ -70,14 +59,14 @@ export function initApp(modules = {}) {
 
   function pageTitle(id) {
     const page = PAGES[id];
-    return page.dateTitle ? todayDisplay() : t(page.key);
+    return t(page.key);
   }
 
   // Переводит статичные надписи меню и верхней панели
   function applySiteText() {
     document.querySelectorAll('[data-i18n]').forEach((el) => {
       // Пункт «Statistic per day» показывает текущую дату вместо текста
-      el.textContent = el.dataset.i18n === 'statDay' ? todayDisplay() : t(el.dataset.i18n);
+      el.textContent = t(el.dataset.i18n);
     });
     sidebar.querySelector('nav')?.setAttribute('aria-label', t('navigation'));
     sidebar.querySelectorAll('.nav-item').forEach((item) => {
@@ -217,16 +206,6 @@ export function initApp(modules = {}) {
 
   // Страница может попросить закрыть себя (Repair Log при скрытии по Alt+Q)
   document.addEventListener('lcdr:close-page', (e) => closePage(e.detail));
-
-  // Проверка смены дня: если наступила полночь, дата в меню и на вкладке обновляется сама
-  setInterval(() => {
-    const now = todayDisplay();
-    if (now !== lastShownDate) {
-      lastShownDate = now;
-      applySiteText();
-      render();
-    }
-  }, 30000);
 
   /* ---------- Старт ---------- */
 
