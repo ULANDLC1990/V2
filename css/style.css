@@ -17,11 +17,11 @@
   --preview-vh: 36;   /* высота превью этикетки в % от высоты окна */
 
   /* Единый вид элементов на всех страницах, на компьютере и на телефоне */
-  --ui-field-bg: #111827;        /* поля ввода и выпадающие списки */
+  --ui-field-bg: rgba(17, 24, 39, 0.9);        /* поля ввода и выпадающие списки */
   --ui-border: #374151;          /* рамка полей и карточек */
   --ui-line: #1f2937;            /* линии внутри таблиц */
-  --ui-card-bg: #0e0e0e;         /* карточки и таблицы */
-  --ui-head-bg: #111827;         /* заголовки карточек и таблиц */
+  --ui-card-bg: rgba(14, 14, 14, 0.8);         /* карточки и таблицы */
+  --ui-head-bg: rgba(17, 24, 39, 0.92);         /* заголовки карточек и таблиц */
   --ui-muted: #9CA3AF;           /* приглушённый текст */
   --ui-link: #4d94ff;            /* акцентный текст и ссылки */
   --ui-focus: #2563EB;           /* рамка поля при вводе */
@@ -1070,12 +1070,4 @@ html.touch-phone #langFlags button {
 }
 @media (prefers-reduced-motion: reduce) {
   .app .sidebar { transition: none; }
-}
-
-
-/* Прозрачные рабочие поверхности во всех разделах. Предпросмотры печати и цветные кнопки сохраняют оформление. */
-.app main *:not(button):not(#sbPreview):not(#sbPreview *):not(#rdCv):not(#rdCv *):not(.ph-flash) {
-  background-color: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
 }
