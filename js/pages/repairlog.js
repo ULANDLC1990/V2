@@ -679,6 +679,7 @@ async function initPhotoAccessAdmin() {
     button.type = 'button';
     button.className = 'rl-access-btn';
     button.textContent = tr().accessButton;
+    button.hidden = true;
 
     const modal = document.createElement('div');
     modal.className = 'rl-access-overlay';
@@ -751,6 +752,11 @@ async function initPhotoAccessAdmin() {
     button.addEventListener('click', () => {
       modal.classList.add('open');
       void load();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (!event.altKey || event.key.toLowerCase() !== 'q' || event.repeat) return;
+      button.hidden = !button.hidden;
+      if (button.hidden) modal.classList.remove('open');
     });
     onLangChange(() => {
       button.textContent = tr().accessButton;
