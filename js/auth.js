@@ -246,9 +246,152 @@ function ensureAdminPanel() {
   document.getElementById('topbarTools')?.appendChild(adminButton);
 }
 
+
+let partReportButton = null;
+let partReportDialog = null;
+let partReportList = null;
+let partReportChannel = null;
+let partReportToastTimer = null;
+
+async function refreshPartReports() {
+  if (!partReportList) return;
+  partReportList.replaceChildren();
+  const { data, error } = await client.from('part_unavailable_reports')
+    .select('id,panel_pn,pn,location,info,part_date,reported_by_name,reported_by_email,created_at')
+    .eq('is_reviewed', false)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    partReportButton.textContent = 'Сообщения о частях';
+    partReportList.textContent = 'Не удалось загрузить сообщения: ' + error.message;
+    return;
+  }
+  const reports = data || [];
+  partReportButton.textContent = reports.length ? 'Сообщения о частях (' + reports.length + ')' : 'Сообщения о частях';
+  if (!reports.length) {
+    partReportList.textContent = 'Новых сообщений нет.';
+    return;
+  }
+  reports.forEach((report) => {
+    const item = document.createElement('article');
+    item.className = 'part-report-item';
+    item.style.cssText = 'padding:12px;margin:10px 0;border:1px solid #ffffff25;border-radius:9px;background:#0f172a';
+    const title = document.createElement('strong');
+    title.textContent = (report.panel_pn || 'Panel_pn') + (report.pn ? ' · PN ' + report.pn : '');
+    const detail = document.createElement('p');
+    detail.textContent = 'Локация: ' + (report.location || '—') + ' · Дата в базе: ' + (report.part_date || '—');
+    const info = document.createElement('p');
+    info.textContent = 'Описание: ' + (report.info || '—');
+    const worker = document.createElement('small');
+    worker.textContent = 'Сообщил: ' + (report.reported_by_name || report.reported_by_email) + ' (' + report.reported_by_email + ') · ' + new Date(report.created_at).toLocaleString();
+    const reviewed = document.createElement('button');
+    reviewed.type = 'button';
+    reviewed.textContent = 'Отметить проверенным';
+    reviewed.addEventListener('click', async () => {
+      reviewed.disabled = true;
+      const { error: updateError } = await client.from('part_unavailable_reports')
+        .update({ is_reviewed: true, reviewed_at: new Date().toISOString() })
+        .eq('id', report.id);
+      if (updateError) {
+        reviewed.disabled = false;
+        window.alert('Не удалось отметить сообщение: ' + updateError.message);
+        return;
+      }
+      await refreshPartReports();
+    });
+    item.append(title, detail, info, worker, reviewed);
+    partReportList.appendChild(item);
+  });
+}
+
+function showPartReportToast(report) {
+  let toast = document.querySelector('.part-report-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'part-report-toast';
+    toast.style.cssText = 'position:fixed;z-index:100002;top:16px;right:16px;width:min(420px,calc(100vw - 32px));padding:14px 16px;border:1px solid #f59e0b;border-radius:10px;background:#172033;color:#fff;box-shadow:0 14px 40px #0009';
+    toast.setAttribute('role', 'status');
+    document.body.appendChild(toast);
+  }
+  const title = document.createElement('strong');
+  title.textContent = 'Работник сообщил: детали нет';
+  const detail = document.createElement('div');
+  detail.textContent = (report.panel_pn || 'Panel_pn') +
+    (report.pn ? ' · PN ' + report.pn : '') +
+    ' · локация ' + (report.location || '—');
+  const worker = document.createElement('div');
+  worker.textContent = (report.reported_by_name || report.reported_by_email || 'Работник') +
+    (report.reported_by_email ? ' (' + report.reported_by_email + ')' : '');
+  toast.replaceChildren(title, detail, worker);
+  clearTimeout(partReportToastTimer);
+  partReportToastTimer = setTimeout(() => toast.remove(), 12000);
+}
+
+function stopPartReportNotifications() {
+  if (partReportChannel) {
+    void client.removeChannel(partReportChannel);
+    partReportChannel = null;
+  }
+  partReportButton?.remove();
+  partReportDialog?.remove();
+  partReportButton = null;
+  partReportDialog = null;
+  partReportList = null;
+  document.querySelector('.part-report-toast')?.remove();
+}
+
+function ensurePartReportNotifications() {
+  if (partReportButton) return;
+  partReportButton = document.createElement('button');
+  partReportButton.className = 'btn btn-secondary';
+  partReportButton.type = 'button';
+  partReportButton.textContent = 'Сообщения о частях';
+  partReportDialog = document.createElement('div');
+  partReportDialog.style.cssText = 'position:fixed;inset:0;z-index:100001;display:none;place-items:center;padding:20px;background:#0009';
+  const box = document.createElement('section');
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  box.style.cssText = 'width:min(100%,760px);max-height:85vh;overflow:auto;padding:20px;border:1px solid #475569;border-radius:12px;background:#172033;color:#fff;box-shadow:0 20px 60px #0008';
+  const header = document.createElement('div');
+  header.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px';
+  const title = document.createElement('h2');
+  title.textContent = 'Сообщения о закончившихся деталях';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = 'Закрыть';
+  header.append(title, close);
+  partReportList = document.createElement('div');
+  box.append(header, partReportList);
+  partReportDialog.appendChild(box);
+  partReportButton.addEventListener('click', async () => {
+    partReportDialog.style.display = 'grid';
+    await refreshPartReports();
+  });
+  close.addEventListener('click', () => { partReportDialog.style.display = 'none'; });
+  partReportDialog.addEventListener('click', (event) => {
+    if (event.target === partReportDialog) partReportDialog.style.display = 'none';
+  });
+  document.body.appendChild(partReportDialog);
+  document.getElementById('topbarTools')?.appendChild(partReportButton);
+  void refreshPartReports();
+  partReportChannel = client.channel('part-unavailable-admin')
+    .on('postgres_changes', {
+      event: 'INSERT',
+      schema: 'public',
+      table: 'part_unavailable_reports'
+    }, (payload) => {
+      showPartReportToast(payload.new || {});
+      void refreshPartReports();
+    })
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') void refreshPartReports();
+    });
+}
+
 async function showSession(session) {
   transition = transition.then(async () => {
     if (!session) {
+      stopPartReportNotifications();
       showGate();
       return;
     }
@@ -293,7 +436,10 @@ async function showSession(session) {
 
     ensureLogoutButton();
     const { data: isAdmin, error: adminError } = await client.rpc('is_app_admin');
-    if (!adminError && isAdmin === true) ensureAdminPanel();
+    if (!adminError && isAdmin === true) {
+      ensureAdminPanel();
+      ensurePartReportNotifications();
+    }
     if (window.lcdrHealth?.ping) window.lcdrHealth.ping();
   }).catch((error) => {
     showGate('Не удалось проверить сессию. Обновите страницу и попробуйте снова.');
