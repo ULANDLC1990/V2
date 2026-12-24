@@ -1,12 +1,10 @@
 /* Статистика по днях (Statistic per day): LCDR Live Data, версія для сайту.
    Язык берётся из общего i18n.js. Мови: uk / pl / en.
    Контейнер: <section id="livePage">. Дані завантажуються при першому відкритті сторінки (show()).
-   Источник данных: Google Таблицы (читаются без ключа API через core/sheets.js):
-     - журналы станций FI 1 и FI 2 (рабочая таблица);
+   Источник данных: две отдельные Google Таблицы (читаются без ключа API через core/sheets.js):
      - вкладка 123 таблицы с запчастями: поиск по номеру части (Panel_pn);
      - вкладка pn (Alt+3): последняя строка.
    Supabase здесь нужен только для скачивания фото по двойному клику на серийном номере. */
-import { APP_CONFIG } from '../core/config.js';
 import { sb } from '../core/supabase.js';
 import { createIsolatedClient } from '../core/supabase.js';
 import { rows as sheetRows } from '../core/sheets.js';
@@ -14,8 +12,7 @@ import { fromSerial } from '../core/diagonals.js';
 import { esc as escHtml } from '../core/util.js';
 import { createTranslator, onLangChange } from '../i18n.js';
 
-// Таблицы: рабочая (журналы станций), с запчастями (вкладка 123) и со вкладкой pn (Alt+3)
-const SHEET_ID = APP_CONFIG.SHEET_ID;
+// Таблицы: запчасти (вкладка 123) и вкладка pn (Alt+3)
 const SHEET_PARTS_ID = '1Ets--Hho-SK_x6J9Xy3oVA7ILtYKx4gscBOwy6t4PTs';
 const SHEET_PN_ID = '1UWu4bcuHg6NHhK8ZvjDlQAIue6R1FLBlmAlBhHBj-D8';
 const SHEET_PN_GID = 1460654843;
@@ -287,12 +284,8 @@ async function getData(sheetName, spreadsheetId) {
 // Загружает журналы обеих станций и вкладку 123 (запчасти) в общий кэш
 async function fetchAndCacheData() {
   try {
-    const [s1, s2, s4] = await Promise.all([
-      getData('FI Station KOVALCHYK Y.', SHEET_ID),
-      getData('FI Station 2 ULANOVYCH.R', SHEET_ID),
-      getData('123', SHEET_PARTS_ID)
-    ]);
-    if (!s1 && !s2 && !s4) return false;
+    const s4 = await getData('123', SHEET_PARTS_ID);
+    if (!s4) return false;
 
     const mapR = (r, insp) => ({
       date: r[0] || '',
@@ -306,11 +299,7 @@ async function fetchAndCacheData() {
       inspector: insp
     });
 
-    combinedDataCache = [
-      ...(s1 ? s1.slice(1) : []).map(r => mapR(r, 'KOVALCHYK Y.')),
-      ...(s2 ? s2.slice(1) : []).map(r => mapR(r, 'ULANOVYCH.R')),
-      ...(s4 ? s4.slice(1) : []).map(r => mapR(r, '123'))
-    ];
+    combinedDataCache = s4.slice(1).map(r => mapR(r, '123'));
     return true;
   } catch (e) {
     console.error('Buffer update failed:', e);
