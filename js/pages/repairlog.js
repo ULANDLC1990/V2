@@ -80,7 +80,7 @@ const STATUS_COLORS = {
 const T = {
   en: {
     title: 'Repair Log', today: 'Today', year: 'Year', sn: 'Serial number', date: 'Date', time: 'Time', status: 'Status',
-    add: '+ Add', statusPh: 'Status (OK, VV, H...)',
+    pn: 'Part Number', add: '+ Add', statusPh: 'Status (OK, VV, H...)',
     search: 'Search by serial number (all records)', empty: 'No records',
     clear: 'Clear status', errLoad: 'Load error: ', errSave: 'Save error: ',
     noPn: 'PN not found in the database or TRC. Label not printed.',
@@ -91,7 +91,7 @@ const T = {
   },
   uk: {
     title: 'Журнал ремонту', today: 'Сьогодні', year: 'Рік', sn: 'Серійний номер', date: 'Дата', time: 'Час', status: 'Статус',
-    add: '+ Додати', statusPh: 'Статус (OK, VV, H...)',
+    pn: 'Part Number', add: '+ Додати', statusPh: 'Статус (OK, VV, H...)',
     search: 'Пошук за серійним номером (уся база)', empty: 'Немає записів',
     clear: 'Очистити статус', errLoad: 'Помилка завантаження: ', errSave: 'Помилка збереження: ',
     noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
@@ -102,7 +102,7 @@ const T = {
   },
   pl: {
     title: 'Dziennik napraw', today: 'Dzisiaj', year: 'Rok', sn: 'Numer seryjny', date: 'Data', time: 'Czas', status: 'Status',
-    add: '+ Dodaj', statusPh: 'Status (OK, VV, H...)',
+    pn: 'Part Number', add: '+ Dodaj', statusPh: 'Status (OK, VV, H...)',
     search: 'Szukaj po numerze seryjnym (cała baza)', empty: 'Brak wpisów',
     clear: 'Wyczyść status', errLoad: 'Błąd ładowania: ', errSave: 'Błąd zapisu: ',
     noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
@@ -304,6 +304,11 @@ function requestTrcPn(sn) {
   });
 }
 
+function cleanTrcPn(answer) {
+  const pn = typeof answer?.pn === 'string' ? answer.pn.trim() : '';
+  return pn && pn.length <= 200 ? pn : null;
+}
+
 function readQueue() {
   try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]') || []; } catch (e) { return []; }
 }
@@ -391,6 +396,7 @@ function applyLang() {
   page.querySelector('#thDate').textContent = t.date;
   page.querySelector('#thTime').textContent = t.time;
   page.querySelector('#thStatus').textContent = t.status;
+  page.querySelector('#thPn').textContent = t.pn;
   render();
   updateNet();
   showCounts();
@@ -400,7 +406,7 @@ function applyLang() {
 function pendingRows() {
   if (searchInput.value.trim()) return [];
   return readQueue().slice().reverse().map(x => ({
-    panel_sn: x.sn, repair_date: x.date, repair_time: x.time, status: x.status, _p: 1, _nl: !!x.noLabel
+    panel_sn: x.sn, repair_date: x.date, repair_time: x.time, status: x.status, pn: x.pn || null, _p: 1, _nl: !!x.noLabel
   }));
 }
 
@@ -408,7 +414,7 @@ function render() {
   showCounts();
   const rows = pendingRows().concat(allRows);
   if (!rows.length) {
-    body.innerHTML = `<tr><td colspan="4" class="rl-empty">${tr().empty}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="5" class="rl-empty">${tr().empty}</td></tr>`;
     return;
   }
   body.innerHTML = rows.map(r => `
@@ -417,6 +423,7 @@ function render() {
       <td class="col-date">${esc(r.repair_date)}</td>
       <td class="col-time">${esc(r.repair_time)}</td>
       <td class="col-status">${esc(r.status)}${r._p ? ' ⏳' : ''}${r._nl ? ' 🖨✕' : ''}</td>
+      <td class="col-pn">${r.pn ? esc(r.pn) : '—'}</td>
     </tr>`).join('');
 }
 
@@ -553,7 +560,8 @@ async function saveRemote(rec, checkDup) {
         panel_sn: rec.sn,
         repair_date: rec.date,
         repair_time: rec.time,
-        status: rec.status
+        status: rec.status,
+        pn: rec.pn || null
       }), 10000);
       if (error) throw error;
       return;
@@ -577,6 +585,10 @@ async function flushQueue() {
     while (q.length) {
       const rec = q[0];
       try {
+        if (!rec.pn) {
+          rec.pn = cleanTrcPn(await requestTrcPn(rec.sn));
+          writeQueue(q);
+        }
         await saveRemote(rec, true);
       } catch (err) {
         if (isNetErr(err)) { netDownUntil = Date.now() + 10000; lastSendErr = ''; }
@@ -612,7 +624,10 @@ async function submitRecord(sn, status, rawInput) {
 
   const skipNet = navigator.onLine === false || Date.now() < netDownUntil;
   let saved = false, lastErr = null;
+  let trcAnswer = null;
   if (!skipNet) {
+    trcAnswer = await requestTrcPn(sn);
+    rec.pn = cleanTrcPn(trcAnswer);
     try {
       await saveRemote(rec, false);
       saved = true;
@@ -647,7 +662,7 @@ async function submitRecord(sn, status, rawInput) {
       let printed = await printFinal2BySn(sn);
       let trcError = '';
       if (!printed) {
-        const answer = await requestTrcPn(sn);
+        const answer = trcAnswer || await requestTrcPn(sn);
         trcError = answer && answer.error || '';
         if (answer && answer.pn) {
           printed = await printFinal2BySn(sn, false, answer.pn, answer.brand);
@@ -817,6 +832,7 @@ export function init() {
               <th class="col-date" id="thDate"></th>
               <th class="col-time" id="thTime"></th>
               <th class="col-status" id="thStatus"></th>
+              <th class="col-pn" id="thPn"></th>
             </tr>
           </thead>
           <tbody id="rlBody"></tbody>
