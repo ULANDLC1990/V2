@@ -56,10 +56,10 @@ const STATUS_MAP = {
 const AUTO_SUBMIT_CODES = new Set(['OK', 'SCR', 'WTG', 'UU']);
 
 // Коды, при которых после сохранения печатается этикетка (в том числе в связке)
-const PRINT_CODES = new Set(['OK', 'SCR', 'WTG']);
+const PRINT_CODES = new Set(['OK', 'SCR', 'WTG', 'UU']);
 
 // Полные слова статуса, при которых печатается этикетка
-const PRINT_WORDS = ['OK', 'SCRAP', 'WAITING'];
+const PRINT_WORDS = ['OK', 'SCRAP', 'WAITING', 'UN-USED'];
 
 // Приоритет цвета для статуса из нескольких слов: SCRAP > WAITING > OK
 const PRIORITY_COLORS = [
@@ -818,7 +818,7 @@ export function init() {
         <div class="rl-counts">
           <div class="rl-count"><span id="rlCntTodayLbl"></span><b id="rlCntToday">–</b></div>
           <div class="rl-count"><span id="rlCntYearLbl"></span><select id="rlYearSel"></select><b id="rlCntYear">–</b></div>
-          <label class="rl-print-toggle" title="OK / WAITING / SCRAP"><span id="rlPrintLabel"></span><input id="rlPrintToggle" type="checkbox" role="switch"></label>
+          <label class="rl-print-toggle" title="OK / WAITING / SCRAP / UN-USED"><span id="rlPrintLabel"></span><input id="rlPrintToggle" type="checkbox" role="switch"></label>
         </div>
       </div>
       <div id="rlNet" class="rl-net" style="display:none"></div>
