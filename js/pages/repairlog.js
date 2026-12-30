@@ -56,10 +56,10 @@ const STATUS_MAP = {
 const AUTO_SUBMIT_CODES = new Set(['OK', 'SCR', 'WTG', 'UU']);
 
 // Коды, при которых после сохранения печатается этикетка (в том числе в связке)
-const PRINT_CODES = new Set(['OK', 'SCR', 'WTG', 'UU']);
+const PRINT_CODES = new Set(['OK', 'SCR', 'WTG']);
 
 // Полные слова статуса, при которых печатается этикетка
-const PRINT_WORDS = ['OK', 'SCRAP', 'WAITING', 'UN-USED'];
+const PRINT_WORDS = ['OK', 'SCRAP', 'WAITING'];
 
 // Приоритет цвета для статуса из нескольких слов: SCRAP > WAITING > OK
 const PRIORITY_COLORS = [
@@ -80,7 +80,7 @@ const STATUS_COLORS = {
 const T = {
   en: {
     title: 'Repair Log', today: 'Today', year: 'Year', sn: 'Serial number', date: 'Date', time: 'Time', status: 'Status',
-    pn: 'Part Number', add: '+ Add', statusPh: 'Status (OK, VV, H...)',
+    printLabels: 'Print labels', pn: 'Part Number', add: '+ Add', statusPh: 'Status (OK, VV, H...)',
     search: 'Search by serial number (all records)', empty: 'No records',
     clear: 'Clear status', errLoad: 'Load error: ', errSave: 'Save error: ',
     noPn: 'PN not found in the database or TRC. Label not printed.',
@@ -91,7 +91,7 @@ const T = {
   },
   uk: {
     title: 'Журнал ремонту', today: 'Сьогодні', year: 'Рік', sn: 'Серійний номер', date: 'Дата', time: 'Час', status: 'Статус',
-    pn: 'Part Number', add: '+ Додати', statusPh: 'Статус (OK, VV, H...)',
+    printLabels: 'Друк етикеток', pn: 'Part Number', add: '+ Додати', statusPh: 'Статус (OK, VV, H...)',
     search: 'Пошук за серійним номером (уся база)', empty: 'Немає записів',
     clear: 'Очистити статус', errLoad: 'Помилка завантаження: ', errSave: 'Помилка збереження: ',
     noPn: 'PN не знайдено в базі або TRC. Етикетку не надруковано.',
@@ -102,7 +102,7 @@ const T = {
   },
   pl: {
     title: 'Dziennik napraw', today: 'Dzisiaj', year: 'Rok', sn: 'Numer seryjny', date: 'Data', time: 'Czas', status: 'Status',
-    pn: 'Part Number', add: '+ Dodaj', statusPh: 'Status (OK, VV, H...)',
+    printLabels: 'Druk etykiet', pn: 'Part Number', add: '+ Dodaj', statusPh: 'Status (OK, VV, H...)',
     search: 'Szukaj po numerze seryjnym (cała baza)', empty: 'Brak wpisów',
     clear: 'Wyczyść status', errLoad: 'Błąd ładowania: ', errSave: 'Błąd zapisu: ',
     noPn: 'Nie znaleziono PN w bazie ani TRC. Etykieta nie została wydrukowana.',
@@ -225,7 +225,14 @@ const LAYOUT_CSS = `
 
 #secretPage .rl-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0 0 1rem; }
 #secretPage .rl-head h2 { margin: 0; }
-#secretPage .rl-counts { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+#secretPage .rl-counts { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+#secretPage .rl-print-toggle { display: inline-flex; align-items: center; gap: .55rem; padding: .3rem .8rem; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-field-bg); cursor: pointer; }
+#secretPage .rl-print-toggle span { font-size: .75rem; color: var(--ui-muted); text-transform: uppercase; }
+#secretPage .rl-print-toggle input { appearance: none; width: 36px; height: 20px; margin: 0; border-radius: 20px; background: #475569; border: 1px solid #64748b; position: relative; cursor: pointer; }
+#secretPage .rl-print-toggle input::after { content: ''; position: absolute; width: 14px; height: 14px; top: 2px; left: 2px; border-radius: 50%; background: #fff; transition: transform .15s; }
+#secretPage .rl-print-toggle input:checked { background: #6d28d9; border-color: #a78bfa; }
+#secretPage .rl-print-toggle input:checked::after { transform: translateX(16px); }
+#secretPage .rl-print-toggle input:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
 #secretPage .rl-count {
   display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0.8rem;
   border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-field-bg);
@@ -265,6 +272,9 @@ const LAYOUT_CSS = `
 // ===== Работа без интернета =====
 // Записи без связи ждут в очереди на этом устройстве и отправляются сами, когда связь вернётся.
 const QUEUE_KEY = 'rl_queue_v1';
+const PRINT_KEY = 'rl_print_labels_v1';
+let printLabelsEnabled = true;
+try { printLabelsEnabled = localStorage.getItem(PRINT_KEY) !== 'off'; } catch (e) {}
 const CACHE_KEY = 'rl_today_cache_v1';
 const COUNT_KEY = 'rl_counts_v2';
 const YEAR_KEY = 'rl_count_year_v1';   // выбранный год для счётчика; 'cur' = всегда текущий
@@ -387,6 +397,7 @@ function applyLang() {
   page.querySelector('#rlTitle').textContent = t.title;
   page.querySelector('#rlCntTodayLbl').textContent = t.today;
   page.querySelector('#rlCntYearLbl').textContent = t.year;
+  page.querySelector('#rlPrintLabel').textContent = t.printLabels;
   snInput.placeholder = t.sn;
   statusInput.placeholder = t.statusPh;
   page.querySelector('#rlAdd').textContent = t.add;
@@ -620,7 +631,7 @@ async function flushQueue() {
 async function submitRecord(sn, status, rawInput) {
   const now = new Date();
   const rec = { sn, status, date: ymd(now), time: localTime(now) };
-  const wantPrint = needsPrint(rawInput, status);
+  const wantPrint = printLabelsEnabled && needsPrint(rawInput, status);
 
   const skipNet = navigator.onLine === false || Date.now() < netDownUntil;
   let saved = false, lastErr = null;
@@ -807,6 +818,7 @@ export function init() {
         <div class="rl-counts">
           <div class="rl-count"><span id="rlCntTodayLbl"></span><b id="rlCntToday">–</b></div>
           <div class="rl-count"><span id="rlCntYearLbl"></span><select id="rlYearSel"></select><b id="rlCntYear">–</b></div>
+          <label class="rl-print-toggle" title="OK / WAITING / SCRAP"><span id="rlPrintLabel"></span><input id="rlPrintToggle" type="checkbox" role="switch"></label>
         </div>
       </div>
       <div id="rlNet" class="rl-net" style="display:none"></div>
@@ -850,6 +862,12 @@ export function init() {
   cntToday = page.querySelector('#rlCntToday');
   cntYear = page.querySelector('#rlCntYear');
   yearSel = page.querySelector('#rlYearSel');
+  const printToggle = page.querySelector('#rlPrintToggle');
+  printToggle.checked = printLabelsEnabled;
+  printToggle.addEventListener('change', () => {
+    printLabelsEnabled = printToggle.checked;
+    try { localStorage.setItem(PRINT_KEY, printLabelsEnabled ? 'on' : 'off'); } catch (e) {}
+  });
   yearSel.addEventListener('change', () => {
     const y = yearSel.value;
     try { localStorage.setItem(YEAR_KEY, y === String(new Date().getFullYear()) ? 'cur' : y); } catch (e) {}
